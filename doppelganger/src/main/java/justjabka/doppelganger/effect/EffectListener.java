@@ -34,7 +34,7 @@ public class EffectListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void onPlayerClearAllStatusEffectsEvent(PlayerItemConsumeEvent event) {
+    public void onPlayerClearAllStatusEffects(PlayerItemConsumeEvent event) {
         ItemStack item = event.getItem();
 
         Consumable consumable = item.getData(DataComponentTypes.CONSUMABLE);
@@ -75,7 +75,7 @@ public class EffectListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void onCustomPotionSplashEvent(PotionSplashEvent event) {
+    public void onCustomPotionSplash(PotionSplashEvent event) {
         ThrownPotion potion = event.getPotion();
 
         PersistentDataContainer pdc = potion.getItem().getItemMeta().getPersistentDataContainer();
@@ -96,7 +96,7 @@ public class EffectListener implements Listener {
     // WHY DO I NEED TO DO THIS BULLSHIT INSTEAD OF ACTUALLY CODING SOMETHING USEFUL?
     // HATE HATE HATE
     @EventHandler(ignoreCancelled = true)
-    public void onCustomLingeringPotionSplashEvent(LingeringPotionSplashEvent event) {
+    public void onCustomLingeringPotionSplash(LingeringPotionSplashEvent event) {
         ThrownPotion potion = event.getEntity();
 
         PersistentDataContainer potionPDC = potion.getItem().getItemMeta().getPersistentDataContainer();
@@ -112,7 +112,7 @@ public class EffectListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void onCustomPotionLingeringEvent(AreaEffectCloudApplyEvent event) {
+    public void onCustomPotionLingering(AreaEffectCloudApplyEvent event) {
         AreaEffectCloud entity = event.getEntity();
 
         PersistentDataContainer pdc = entity.getPersistentDataContainer();
@@ -124,7 +124,7 @@ public class EffectListener implements Listener {
     }
 
     @EventHandler
-    public void onCustomTippedArrowHitEvent(ProjectileHitEvent event) {
+    public void onCustomTippedArrowHit(ProjectileHitEvent event) {
         if (!(event.getEntity() instanceof Arrow arrow)) return;
         if (!(event.getHitEntity() instanceof LivingEntity livingEntity)) return;
 
