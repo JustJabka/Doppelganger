@@ -47,27 +47,37 @@ public class DGive {
                 .then(Commands.argument("targets", ArgumentTypes.players())
                         .then(Commands.literal("effect_holder")
                                 .then(Commands.argument("effect", new EffectArgument())
+                                        .then(Commands.literal("infinite")
+                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectManager.MAX_AMPLIFIER))
+                                                        .then(Commands.argument("holder", new EffectHolderArgument())
+                                                                .executes(ctx ->
+                                                                        giveEffectHolder(ctx, EffectManager.INFINITE_DURATION))
+                                                        )
+                                                )
+                                        )
                                         .then(Commands.argument("duration", IntegerArgumentType.integer(1, EffectManager.MAX_DURATION))
                                                 .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectManager.MAX_AMPLIFIER))
                                                         .then(Commands.argument("holder", new EffectHolderArgument())
-                                                                .executes(ctx -> {
-                                                                    final Effect effect = ctx.getArgument("effect", Effect.class);
-                                                                    final EffectHolder holder = ctx.getArgument("holder", EffectHolder.class);
-
-                                                                    final int duration = IntegerArgumentType.getInteger(ctx, "duration");
-                                                                    final int amplifier = IntegerArgumentType.getInteger(ctx, "amplifier");
-                                                                    EffectInstance instance = new EffectInstance(effect, duration, amplifier, true);
-
-                                                                    ItemStack item = DoppelgangerItems.createEffectHolder(instance, holder);
-
-                                                                    return giveItem(ctx.getSource(), item, getPlayers(ctx), 1);
-                                                                })
+                                                                .executes(ctx ->
+                                                                        giveEffectHolder(ctx, IntegerArgumentType.getInteger(ctx, "duration")))
                                                         )
                                                 )
                                         )
                                 )
                         )
                 ).build();
+    }
+
+    private static int giveEffectHolder(CommandContext<CommandSourceStack> ctx, int duration) throws CommandSyntaxException {
+        final Effect effect = ctx.getArgument("effect", Effect.class);
+        final EffectHolder holder = ctx.getArgument("holder", EffectHolder.class);
+
+        final int amplifier = IntegerArgumentType.getInteger(ctx, "amplifier");
+        EffectInstance instance = new EffectInstance(effect, duration, amplifier, true);
+
+        ItemStack item = DoppelgangerItems.createEffectHolder(instance, holder);
+
+        return giveItem(ctx.getSource(), item, getPlayers(ctx), 1);
     }
 
     private static @NonNull List<Player> getPlayers(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
