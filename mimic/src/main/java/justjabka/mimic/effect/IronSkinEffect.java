@@ -1,7 +1,7 @@
-package justjabka.doppelganger.effect.showcase;
+package justjabka.mimic.effect;
 
-import justjabka.doppelganger.Doppelganger;
 import justjabka.doppelganger.effect.Effect;
+import justjabka.mimic.Mimic;
 import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -15,7 +15,7 @@ public class IronSkinEffect extends Effect {
 
     @Override
     public NamespacedKey getKey() {
-        return Doppelganger.key("iron_skin");
+        return Mimic.key("iron_skin");
     }
 
     @Override

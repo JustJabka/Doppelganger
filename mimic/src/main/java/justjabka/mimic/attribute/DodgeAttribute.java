@@ -1,7 +1,7 @@
-package justjabka.doppelganger.attribute;
+package justjabka.mimic.attribute;
 
-import justjabka.doppelganger.Doppelganger;
 import justjabka.doppelganger.attribute.generic.BaseAttribute;
+import justjabka.mimic.Mimic;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.jspecify.annotations.NonNull;
@@ -10,7 +10,7 @@ public class DodgeAttribute extends BaseAttribute {
 
     @Override
     public @NonNull NamespacedKey getKey() {
-        return Doppelganger.key("dodge");
+        return Mimic.key("dodge");
     }
 
     @Override

@@ -1,35 +1,30 @@
+import org.gradle.api.tasks.bundling.Jar
+import xyz.jpenilla.runpaper.task.RunServer
+
 plugins {
-    id("java-library")
     id("xyz.jpenilla.run-paper") version "3.1.0"
 }
 
-repositories {
-    mavenCentral()
-    maven("https://repo.papermc.io/repository/maven-public/")
+// Start server only with Core (Doppelganger)
+tasks.named<RunServer>("runServer").configure {
+    minecraftVersion("26.3")
+
+    jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
+
+    pluginJars(project(":doppelganger").tasks.named<Jar>("jar").flatMap { it.archiveFile })
 }
 
-dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
-    api("com.jeff-media:MorePersistentDataTypes:2.4.0")
-}
+// Start server with Core (Doppelganger) and Test plugin (Mimic)
+tasks.register<RunServer>("runServerTest") {
+    group = "Run Paper"
+    description = "Run a Paper server with the Doppelganger core and Mimic showcase plugins."
 
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
-}
+    minecraftVersion("26.3")
 
-tasks {
-    runServer {
-        // Configure the Minecraft version for our task.
-        // This is the only required configuration besides applying the plugin.
-        // Your plugin's jar (or shadowJar if present) will be used automatically.
-        minecraftVersion("26.3")
-        jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
-    }
+    jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
 
-    processResources {
-        val props = mapOf("version" to version)
-        filesMatching("paper-plugin.yml") {
-            expand(props)
-        }
-    }
+    pluginJars(
+        project(":doppelganger").tasks.named<Jar>("jar").flatMap { it.archiveFile },
+        project(":mimic").tasks.named<Jar>("jar").flatMap { it.archiveFile },
+    )
 }

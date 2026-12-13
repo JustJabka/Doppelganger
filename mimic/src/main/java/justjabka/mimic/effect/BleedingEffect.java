@@ -1,7 +1,7 @@
-package justjabka.doppelganger.effect.showcase;
+package justjabka.mimic.effect;
 
-import justjabka.doppelganger.Doppelganger;
 import justjabka.doppelganger.effect.Effect;
+import justjabka.mimic.Mimic;
 import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.damage.DamageSource;
@@ -14,7 +14,7 @@ public class BleedingEffect extends Effect {
 
     @Override
     public NamespacedKey getKey() {
-        return Doppelganger.key("bleeding");
+        return Mimic.key("bleeding");
     }
 
     @Override
