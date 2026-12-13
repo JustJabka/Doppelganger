@@ -1,12 +1,15 @@
 package justjabka.doppelganger;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.datacomponent.item.PotionContents;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import justjabka.doppelganger.common.EffectHolder;
 import justjabka.doppelganger.effect.Effect;
 import justjabka.doppelganger.effect.EffectInstance;
 import justjabka.doppelganger.effect.EffectManager;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -16,6 +19,7 @@ import org.bukkit.potion.PotionEffect;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class DoppelgangerItems {
 
@@ -48,7 +52,7 @@ public final class DoppelgangerItems {
                 .build()
         );
 
-        // TODO: add potion description
+        item.setData(DataComponentTypes.LORE, ItemLore.lore().addLine(getEffectTooltip(effect)).build());
 
         storeEffectHolder(effect, holder, item);
 
@@ -72,5 +76,43 @@ public final class DoppelgangerItems {
 
         pdc.set(EFFECT_HOLDER_KEY, PersistentDataType.TAG_CONTAINER, container);
         item.setItemMeta(meta);
+    }
+
+    private static Component getEffectTooltip(EffectInstance instance) {
+        Effect effect = instance.getEffect();
+        int amplifier = instance.getAmplifier();
+
+        Component displayName = effect.getDisplayName();
+        Component line = amplifier > 0
+                ? Component.translatable("potion.withAmplifier", displayName, Component.translatable("potion.potency." + amplifier))
+                : displayName;
+
+        if (!instance.endsWithin(20)) {
+            line = Component.translatable("potion.withDuration").arguments(line, formatDuration(instance));
+        }
+
+        return line.decoration(TextDecoration.ITALIC, false).color(effect.getCategory().getColor());
+    }
+
+    private static Component formatDuration(final EffectInstance instance) {
+        final float scale = 1f;
+
+        if (instance.isInfinite()) {
+            return Component.translatable("effect.duration.infinite");
+        }
+
+        int duration = (int) Math.floor(instance.getDuration() * scale);
+        return Component.text(formatTickDuration(duration));
+    }
+
+    private static String formatTickDuration(final int ticks) {
+        final float tickrate = 20.0f;
+
+        int seconds = (int) Math.floor(ticks / tickrate);
+        int minutes = seconds / 60;
+        seconds %= 60;
+        int hours = minutes / 60;
+        minutes %= 60;
+        return hours > 0 ? String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds) : String.format(Locale.ROOT, "%02d:%02d", minutes, seconds);
     }
 }

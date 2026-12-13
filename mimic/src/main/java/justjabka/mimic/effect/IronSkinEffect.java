@@ -8,6 +8,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.potion.PotionEffectType;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
@@ -19,13 +20,13 @@ public class IronSkinEffect extends Effect {
     }
 
     @Override
-    public String translationKey() {
-        return "effect.test.iron_skin";
+    public Color getColor() {
+        return Color.YELLOW;
     }
 
     @Override
-    public Color getColor() {
-        return Color.YELLOW;
+    public PotionEffectType.Category getCategory() {
+        return PotionEffectType.Category.BENEFICIAL;
     }
 
     @Override

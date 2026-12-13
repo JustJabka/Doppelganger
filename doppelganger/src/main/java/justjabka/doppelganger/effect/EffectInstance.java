@@ -166,6 +166,10 @@ public class EffectInstance implements PersistentHolder {
         return this.isFinite() && (this.duration < other.duration || other.isInfinite());
     }
 
+    public boolean endsWithin(final int ticks) {
+        return isFinite() && this.duration <= ticks;
+    }
+
     public boolean isEnded() {
         return this.duration <= 0 && isFinite();
     }

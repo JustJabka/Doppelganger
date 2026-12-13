@@ -7,6 +7,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.potion.PotionEffectType;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
@@ -18,13 +19,13 @@ public class BleedingEffect extends Effect {
     }
 
     @Override
-    public String translationKey() {
-        return "effect.test.bleeding";
+    public Color getColor() {
+        return Color.RED;
     }
 
     @Override
-    public Color getColor() {
-        return Color.RED;
+    public PotionEffectType.Category getCategory() {
+        return PotionEffectType.Category.HARMFUL;
     }
 
     @Override
