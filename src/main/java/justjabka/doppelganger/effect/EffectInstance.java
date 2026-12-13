@@ -48,8 +48,20 @@ public class EffectInstance implements PersistentHolder {
         this.visible = visible;
     }
 
+    public EffectInstance withEffect(Effect effect) {
+        return new EffectInstance(effect, this.duration, this.amplifier, this.visible);
+    }
+
+    public EffectInstance withAmplifier(int amplifier) {
+        return new EffectInstance(this.effect, this.duration, amplifier, this.visible);
+    }
+
     public EffectInstance withDuration(int duration) {
         return new EffectInstance(this.effect, duration, this.amplifier, this.visible);
+    }
+
+    public EffectInstance withVisibility(boolean visible) {
+        return new EffectInstance(this.effect, this.duration, this.amplifier, visible);
     }
 
     @Override
