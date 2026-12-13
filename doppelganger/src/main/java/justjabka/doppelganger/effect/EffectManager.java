@@ -91,15 +91,15 @@ public final class EffectManager {
         return currentEffect.update(entity, newEffect);
     }
 
+    public static void applyEffects(LivingEntity entity, List<EffectInstance> effects) {
+        for (EffectInstance effect : effects) {
+            applyEffect(entity, effect);
+        }
+    }
+
     public static boolean applyEffect(LivingEntity entity, EffectInstance newEffect, double intensity) {
         int duration = (int) (newEffect.getDuration() * intensity);
         return applyEffect(entity, newEffect.withDuration(duration));
-    }
-
-    public static void applyEffect(List<LivingEntity> entities, EffectInstance newEffect) {
-        for (LivingEntity target : entities) {
-            EffectManager.applyEffect(target, newEffect);
-        }
     }
 
     public static boolean clearEffect(LivingEntity entity, EffectInstance effect) {

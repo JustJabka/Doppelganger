@@ -11,7 +11,7 @@ import io.papermc.paper.command.brigadier.MessageComponentSerializer;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import justjabka.doppelganger.Doppelganger;
-import justjabka.doppelganger.DoppelgangerItems;
+import justjabka.doppelganger.effect.EffectHolderItems;
 import justjabka.doppelganger.command.argument.EffectArgument;
 import justjabka.doppelganger.command.argument.EffectHolderArgument;
 import justjabka.doppelganger.common.EffectHolder;
@@ -75,7 +75,7 @@ public class DGive {
         final int amplifier = IntegerArgumentType.getInteger(ctx, "amplifier");
         EffectInstance instance = new EffectInstance(effect, duration, amplifier, true);
 
-        ItemStack item = DoppelgangerItems.createEffectHolder(instance, holder);
+        ItemStack item = EffectHolderItems.createEffectHolder(instance, holder);
 
         return giveItem(ctx.getSource(), item, getPlayers(ctx), 1);
     }

@@ -4,7 +4,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.consumable.ConsumeEffect;
 import io.papermc.paper.persistence.PersistentDataContainerView;
-import justjabka.doppelganger.DoppelgangerItems;
 import justjabka.doppelganger.DoppelgangerRegistries;
 import justjabka.doppelganger.common.EffectHolder;
 import org.bukkit.NamespacedKey;
@@ -22,8 +21,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class EffectListener implements Listener {
@@ -67,11 +69,9 @@ public class EffectListener implements Listener {
         ItemStack item = event.getItem();
 
         PersistentDataContainerView pdc = item.getItemMeta().getPersistentDataContainer();
+        List<EffectInstance> effects = getPotionContents(EffectHolder.POTION, pdc);
 
-        EffectInstance instance = getEffectInstance(EffectHolder.POTION, pdc);
-        if (instance == null) return;
-
-        EffectManager.applyEffect(event.getPlayer(), instance);
+        EffectManager.applyEffects(event.getPlayer(), effects);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -79,12 +79,14 @@ public class EffectListener implements Listener {
         ThrownPotion potion = event.getPotion();
 
         PersistentDataContainer pdc = potion.getItem().getItemMeta().getPersistentDataContainer();
-
-        EffectInstance instance = getEffectInstance(EffectHolder.SPLASH_POTION, pdc);
-        if (instance == null) return;
+        List<EffectInstance> effects = getPotionContents(EffectHolder.SPLASH_POTION, pdc);
 
         for (LivingEntity target : event.getAffectedEntities()) {
-            EffectManager.applyEffect(target, instance, event.getIntensity(target));
+            double intensity = event.getIntensity(target);
+
+            for (EffectInstance effect : effects) {
+                EffectManager.applyEffect(target, effect, intensity);
+            }
         }
     }
 
@@ -99,15 +101,15 @@ public class EffectListener implements Listener {
     public void onCustomLingeringPotionSplash(LingeringPotionSplashEvent event) {
         ThrownPotion potion = event.getEntity();
 
-        PersistentDataContainer potionPDC = potion.getItem().getItemMeta().getPersistentDataContainer();
-        PersistentDataContainer effectHolder = getEffectHolderContainer(potionPDC);
-        if (effectHolder == null || effectHolder.isEmpty()) return;
+        PersistentDataContainer pdc = potion.getItem().getItemMeta().getPersistentDataContainer();
+        List<PersistentDataContainer> list = getPotionContentsContainer(pdc);
+        if (list == null || list.isEmpty()) return;
 
-        AreaEffectCloud areaEffectCloud = event.getAreaEffectCloud();
-        areaEffectCloud.getPersistentDataContainer().set(
-                DoppelgangerItems.EFFECT_HOLDER_KEY,
-                PersistentDataType.TAG_CONTAINER,
-                effectHolder
+        AreaEffectCloud cloud = event.getAreaEffectCloud();
+        cloud.getPersistentDataContainer().set(
+                EffectHolderItems.POTION_CONTENTS_KEY,
+                PersistentDataType.LIST.dataContainers(),
+                list
         );
     }
 
@@ -116,30 +118,46 @@ public class EffectListener implements Listener {
         AreaEffectCloud entity = event.getEntity();
 
         PersistentDataContainer pdc = entity.getPersistentDataContainer();
+        List<EffectInstance> effects = getPotionContents(EffectHolder.LINGERING_POTION, pdc);
 
-        EffectInstance instance = getEffectInstance(EffectHolder.LINGERING_POTION, pdc);
-        if (instance == null) return;
-
-        EffectManager.applyEffect(event.getAffectedEntities(), instance);
+        for (LivingEntity target : event.getAffectedEntities()) {
+            EffectManager.applyEffects(target, effects);
+        }
     }
 
     @EventHandler
     public void onCustomTippedArrowHit(ProjectileHitEvent event) {
         if (!(event.getEntity() instanceof Arrow arrow)) return;
-        if (!(event.getHitEntity() instanceof LivingEntity livingEntity)) return;
+        if (!(event.getHitEntity() instanceof LivingEntity target)) return;
 
         PersistentDataContainerView pdc = arrow.getItemStack().getPersistentDataContainer();
+        List<EffectInstance> effects = getPotionContents(EffectHolder.TIPPED_ARROW, pdc);
 
-        EffectInstance instance = getEffectInstance(EffectHolder.TIPPED_ARROW, pdc);
-        if (instance == null) return;
-
-        EffectManager.applyEffect(livingEntity, instance);
+        EffectManager.applyEffects(target, effects);
     }
 
-    private static @Nullable EffectInstance getEffectInstance(EffectHolder requiredHolder, PersistentDataContainerView pdc) {
-        PersistentDataContainer container = getEffectHolderContainer(pdc);
-        if (container == null || container.isEmpty()) return null;
+    private static @Nullable List<PersistentDataContainer> getPotionContentsContainer(PersistentDataContainerView pdc) {
+        return pdc.get(EffectHolderItems.POTION_CONTENTS_KEY, PersistentDataType.LIST.dataContainers());
+    }
 
+    private static List<@NonNull EffectInstance> getPotionContents(EffectHolder requiredHolder, PersistentDataContainerView pdc) {
+        List<PersistentDataContainer> contents = getPotionContentsContainer(pdc);
+        if (contents == null || contents.isEmpty()) return Collections.emptyList();
+
+        List<EffectInstance> list = new ArrayList<>();
+        for (PersistentDataContainer container : contents) {
+            if (container == null || container.isEmpty()) continue;
+
+            EffectInstance instance = getEffectInstance(requiredHolder, container);
+            if (instance == null) continue;
+
+            list.add(instance);
+        }
+
+        return list;
+    }
+
+    private static @Nullable EffectInstance getEffectInstance(EffectHolder requiredHolder, PersistentDataContainer container) {
         final EffectHolder effectHolder = getEffectHolder(container);
         if (!requiredHolder.equals(effectHolder)) return null;
 
@@ -154,7 +172,7 @@ public class EffectListener implements Listener {
     }
 
     private static @Nullable EffectHolder getEffectHolder(PersistentDataContainer container) {
-        String holderStr = container.get(DoppelgangerItems.TYPE_KEY, PersistentDataType.STRING);
+        String holderStr = container.get(EffectHolderItems.TYPE_KEY, PersistentDataType.STRING);
         if (holderStr == null) return null;
 
         NamespacedKey holderKey = NamespacedKey.fromString(holderStr);
@@ -167,12 +185,8 @@ public class EffectListener implements Listener {
         }
     }
 
-    private static @Nullable PersistentDataContainer getEffectHolderContainer(PersistentDataContainerView pdc) {
-        return pdc.get(DoppelgangerItems.EFFECT_HOLDER_KEY, PersistentDataType.TAG_CONTAINER);
-    }
-
     private static @Nullable Effect getEffect(PersistentDataContainer container) {
-        String effectStr = container.get(DoppelgangerItems.ID_KEY, PersistentDataType.STRING);
+        String effectStr = container.get(EffectHolderItems.ID_KEY, PersistentDataType.STRING);
         if (effectStr == null) return null;
 
         NamespacedKey effectKey = NamespacedKey.fromString(effectStr);
