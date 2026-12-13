@@ -58,7 +58,7 @@ public class DGive {
                                                                     final int amplifier = IntegerArgumentType.getInteger(ctx, "amplifier");
                                                                     EffectInstance instance = new EffectInstance(effect, duration, amplifier, true);
 
-                                                                    ItemStack item = DoppelgangerItems.getEffectHolder(instance, holder);
+                                                                    ItemStack item = DoppelgangerItems.createEffectHolder(instance, holder);
 
                                                                     return giveItem(ctx.getSource(), item, getPlayers(ctx), 1);
                                                                 })
@@ -79,7 +79,7 @@ public class DGive {
         int successCount = 0;
 
         int maxStackSize = itemStack.getMaxStackSize();
-        int maxAllowedCount = maxStackSize * 100;
+        int maxAllowedCount = maxStackSize * MAX_ALLOWED_ITEMSTACKS;
         if (count > maxAllowedCount) {
             throw TOO_MANY_ITEMS.create(maxAllowedCount, itemStack.displayName());
         }

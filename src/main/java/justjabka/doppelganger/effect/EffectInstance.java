@@ -48,6 +48,10 @@ public class EffectInstance implements PersistentHolder {
         this.visible = visible;
     }
 
+    public EffectInstance withDuration(int duration) {
+        return new EffectInstance(this.effect, duration, this.amplifier, this.visible);
+    }
+
     @Override
     public NamespacedKey getKey() {
         return this.effect.getKey();

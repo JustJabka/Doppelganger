@@ -10,6 +10,7 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @NullMarked
@@ -88,6 +89,17 @@ public final class EffectManager {
         }
 
         return currentEffect.update(entity, newEffect);
+    }
+
+    public static boolean applyEffect(LivingEntity entity, EffectInstance newEffect, double intensity) {
+        int duration = (int) (newEffect.getDuration() * intensity);
+        return applyEffect(entity, newEffect.withDuration(duration));
+    }
+
+    public static void applyEffect(List<LivingEntity> entities, EffectInstance newEffect) {
+        for (LivingEntity target : entities) {
+            EffectManager.applyEffect(target, newEffect);
+        }
     }
 
     public static boolean clearEffect(LivingEntity entity, EffectInstance effect) {

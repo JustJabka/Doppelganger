@@ -2,6 +2,7 @@ package justjabka.doppelganger;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.PotionContents;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import justjabka.doppelganger.common.EffectHolder;
 import justjabka.doppelganger.effect.Effect;
 import justjabka.doppelganger.effect.EffectInstance;
@@ -11,6 +12,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class DoppelgangerItems {
 
@@ -20,15 +25,26 @@ public final class DoppelgangerItems {
     public static final NamespacedKey ID_KEY = Doppelganger.key("id");
     public static final NamespacedKey TYPE_KEY = Doppelganger.key("type");
 
-    public static ItemStack getEffectHolder(EffectInstance effect, EffectHolder holder) {
+    public static ItemStack createEffectHolder(EffectInstance effect, EffectHolder holder) {
         ItemStack item = new ItemStack(holder.getMaterial());
 
         Effect effectType = effect.getEffect();
 
         // Add potion contents
+        List<PotionEffect> tempEffects = new ArrayList<>(1);
+        if (holder.requiresTempEffect()) {
+            tempEffects.add(EffectHolder.TEMP_EFFECT.withDuration(effect.getDuration()));
+        }
+
         item.setData(DataComponentTypes.POTION_CONTENTS, PotionContents.potionContents()
+                .addCustomEffects(tempEffects)
                 .customColor(effectType.getColor())
                 .customName(effectType.getPotionName())
+                .build()
+        );
+
+        item.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay()
+                .addHiddenComponents(DataComponentTypes.POTION_CONTENTS)
                 .build()
         );
 
