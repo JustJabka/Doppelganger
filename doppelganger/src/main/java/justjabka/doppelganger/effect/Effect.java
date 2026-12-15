@@ -56,7 +56,7 @@ public abstract class Effect implements Keyed, Translatable {
 
 
     public void removeAttributeModifiers(LivingEntity entity) {
-        for (var entry : attributeModifiers.entrySet()) {
+        for (var entry : this.attributeModifiers.entrySet()) {
             AttributeInstance instance = entity.getAttribute(entry.getKey());
             if (instance == null) continue;
 
