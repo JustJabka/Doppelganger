@@ -78,7 +78,7 @@ public class DEffect {
                                                         getEffect(ctx),
                                                         EffectManager.DEFAULT_DURATION,
                                                         EffectManager.DEFAULT_AMPLIFIER,
-                                                        EffectManager.DEFAULT_VISIBILITY
+                                                        EffectManager.DEFAULT_SHOW_PARTICLES
                                                 )
                                         )
                                         .then(Commands.argument("duration", IntegerArgumentType.integer(1, EffectManager.MAX_DURATION))
@@ -89,7 +89,7 @@ public class DEffect {
                                                                 getEffect(ctx),
                                                                 IntegerArgumentType.getInteger(ctx, "duration"),
                                                                 EffectManager.DEFAULT_AMPLIFIER,
-                                                                EffectManager.DEFAULT_VISIBILITY
+                                                                EffectManager.DEFAULT_SHOW_PARTICLES
                                                         )
                                                 )
                                                 .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectManager.MAX_AMPLIFIER))
@@ -100,7 +100,7 @@ public class DEffect {
                                                                         getEffect(ctx),
                                                                         IntegerArgumentType.getInteger(ctx, "duration"),
                                                                         IntegerArgumentType.getInteger(ctx, "amplifier"),
-                                                                        EffectManager.DEFAULT_VISIBILITY
+                                                                        EffectManager.DEFAULT_SHOW_PARTICLES
                                                                 )
                                                         )
                                                         .then(Commands.argument("hideParticles", BoolArgumentType.bool())
@@ -125,7 +125,7 @@ public class DEffect {
                                                                 getEffect(ctx),
                                                                 EffectManager.INFINITE_DURATION,
                                                                 EffectManager.DEFAULT_AMPLIFIER,
-                                                                EffectManager.DEFAULT_VISIBILITY
+                                                                EffectManager.DEFAULT_SHOW_PARTICLES
                                                         )
                                                 )
                                                 .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectManager.MAX_AMPLIFIER))
@@ -136,7 +136,7 @@ public class DEffect {
                                                                         getEffect(ctx),
                                                                         EffectManager.INFINITE_DURATION,
                                                                         IntegerArgumentType.getInteger(ctx, "amplifier"),
-                                                                        EffectManager.DEFAULT_VISIBILITY
+                                                                        EffectManager.DEFAULT_SHOW_PARTICLES
                                                                 )
                                                         )
                                                         .then(Commands.argument("hideParticles", BoolArgumentType.bool())

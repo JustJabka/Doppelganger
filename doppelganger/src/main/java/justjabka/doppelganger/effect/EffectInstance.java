@@ -24,21 +24,21 @@ public class EffectInstance implements PersistentHolder {
         this.effect = effect;
         this.duration = EffectManager.DEFAULT_DURATION;
         this.amplifier = EffectManager.DEFAULT_AMPLIFIER;
-        this.visible = EffectManager.DEFAULT_VISIBILITY;
+        this.visible = EffectManager.DEFAULT_SHOW_PARTICLES;
     }
 
     public EffectInstance(Effect effect, int duration) {
         this.effect = effect;
         this.duration = duration;
         this.amplifier = EffectManager.DEFAULT_AMPLIFIER;
-        this.visible = EffectManager.DEFAULT_VISIBILITY;
+        this.visible = EffectManager.DEFAULT_SHOW_PARTICLES;
     }
 
     public EffectInstance(Effect effect, int duration, int amplifier) {
         this.effect = effect;
         this.duration = duration;
         this.amplifier = amplifier;
-        this.visible = EffectManager.DEFAULT_VISIBILITY;
+        this.visible = EffectManager.DEFAULT_SHOW_PARTICLES;
     }
 
     public EffectInstance(Effect effect, int duration, int amplifier, boolean visible) {
@@ -71,7 +71,7 @@ public class EffectInstance implements PersistentHolder {
 
     @Override
     public NamespacedKey getContainerKey() {
-        return EffectManager.EFFECTS_KEY;
+        return EffectManager.ACTIVE_EFFECTS_KEY;
     }
 
     public Effect getEffect() {
@@ -125,7 +125,7 @@ public class EffectInstance implements PersistentHolder {
     public void updateEntityData(LivingEntity entity) {
         setEntryInt(entity, EffectManager.DURATION_KEY, this.duration);
         setEntryInt(entity, EffectManager.AMPLIFIER_KEY, this.amplifier);
-        setEntryBoolean(entity, EffectManager.PARTICLES_KEY, this.visible);
+        setEntryBoolean(entity, EffectManager.SHOW_PARTICLES_KEY, this.visible);
     }
 
     private void decreaseDuration() {

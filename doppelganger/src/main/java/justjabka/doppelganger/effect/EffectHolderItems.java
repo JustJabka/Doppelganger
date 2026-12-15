@@ -68,7 +68,7 @@ public final class EffectHolderItems {
             container.set(ID_KEY, PersistentDataType.STRING, effect.getKey().asString());
             container.set(EffectManager.DURATION_KEY, PersistentDataType.INTEGER, effect.getDuration());
             container.set(EffectManager.AMPLIFIER_KEY, PersistentDataType.INTEGER, effect.getAmplifier());
-            container.set(EffectManager.PARTICLES_KEY, PersistentDataType.BOOLEAN, effect.isVisible());
+            container.set(EffectManager.SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, effect.isVisible());
 
             list.add(container);
         }

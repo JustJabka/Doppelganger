@@ -166,7 +166,7 @@ public class EffectListener implements Listener {
 
         final int duration = container.getOrDefault(EffectManager.DURATION_KEY, PersistentDataType.INTEGER, EffectManager.DEFAULT_DURATION);
         final int amplifier = container.getOrDefault(EffectManager.AMPLIFIER_KEY, PersistentDataType.INTEGER, EffectManager.DEFAULT_AMPLIFIER);
-        final boolean visibility = container.getOrDefault(EffectManager.PARTICLES_KEY, PersistentDataType.BOOLEAN, EffectManager.DEFAULT_VISIBILITY);
+        final boolean visibility = container.getOrDefault(EffectManager.SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, EffectManager.DEFAULT_SHOW_PARTICLES);
 
         return new EffectInstance(effect, duration, amplifier, visibility);
     }

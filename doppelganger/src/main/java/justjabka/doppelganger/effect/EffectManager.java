@@ -19,17 +19,17 @@ public final class EffectManager {
     private EffectManager() {}
 
     // Keys
-    public static final NamespacedKey EFFECTS_KEY = Doppelganger.key("effects");
+    public static final NamespacedKey ACTIVE_EFFECTS_KEY = Doppelganger.key("active_effects");
     public static final NamespacedKey DURATION_KEY = Doppelganger.key("duration");
     public static final NamespacedKey AMPLIFIER_KEY = Doppelganger.key("amplifier");
 
-    public static final NamespacedKey PARTICLES_KEY = Doppelganger.key("particles");
+    public static final NamespacedKey SHOW_PARTICLES_KEY = Doppelganger.key("show_particles");
 
     // Constants
     public static final int DEFAULT_DURATION = 90 * 20;
     public static final int DEFAULT_AMPLIFIER = 0;
 
-    public static final boolean DEFAULT_VISIBILITY = true;
+    public static final boolean DEFAULT_SHOW_PARTICLES = true;
     public static final int INFINITE_DURATION = -1;
 
     public static final int MAX_DURATION = Integer.MAX_VALUE;
@@ -39,7 +39,7 @@ public final class EffectManager {
     private static PersistentDataContainer getEffectsContainer(LivingEntity entity) {
         PersistentDataContainer pdc = entity.getPersistentDataContainer();
         return pdc.getOrDefault(
-                EFFECTS_KEY,
+                ACTIVE_EFFECTS_KEY,
                 PersistentDataType.TAG_CONTAINER,
                 pdc.getAdapterContext().newPersistentDataContainer()
         );
@@ -59,7 +59,7 @@ public final class EffectManager {
 
             int duration = data.getOrDefault(DURATION_KEY, PersistentDataType.INTEGER, DEFAULT_DURATION);
             int amplifier = data.getOrDefault(AMPLIFIER_KEY, PersistentDataType.INTEGER, DEFAULT_AMPLIFIER);
-            boolean visible = data.getOrDefault(PARTICLES_KEY, PersistentDataType.BOOLEAN, DEFAULT_VISIBILITY);
+            boolean visible = data.getOrDefault(SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, DEFAULT_SHOW_PARTICLES);
 
             EffectInstance instance = new EffectInstance(effect, duration, amplifier, visible);
             activeEffects.add(instance);
