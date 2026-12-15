@@ -3,6 +3,7 @@ import xyz.jpenilla.runpaper.task.RunServer
 
 plugins {
     id("xyz.jpenilla.run-paper") version "3.1.0"
+    id("com.gradleup.shadow") version "9.4.1" apply false
 }
 
 // Start server only with Core (Doppelganger)
