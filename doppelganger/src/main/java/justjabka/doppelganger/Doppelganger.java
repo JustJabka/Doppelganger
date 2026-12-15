@@ -1,5 +1,8 @@
 package justjabka.doppelganger;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.manager.player.PlayerManager;
+import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import justjabka.doppelganger.common.impl.AttributeRegistry;
 import justjabka.doppelganger.common.impl.EffectRegistry;
 import justjabka.doppelganger.effect.EffectListener;
@@ -30,6 +33,8 @@ public final class Doppelganger extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        PacketEvents.getAPI().init();
+
         // Listeners
         PluginManager pm = this.getServer().getPluginManager();
         pm.registerEvents(new EffectListener(), this);
@@ -40,7 +45,7 @@ public final class Doppelganger extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // Plugin shutdown logic
+        PacketEvents.getAPI().terminate();
     }
 
     @Override
@@ -49,5 +54,12 @@ public final class Doppelganger extends JavaPlugin {
 
         DoppelgangerRegistries.ATTRIBUTES = new AttributeRegistry();
         DoppelgangerRegistries.EFFECTS = new EffectRegistry();
+
+        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
+        PacketEvents.getAPI().load();
+    }
+
+    public static PlayerManager getPlayerManager() {
+        return PacketEvents.getAPI().getPlayerManager();
     }
 }
