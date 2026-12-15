@@ -47,7 +47,4 @@ public class BleedingEffect extends Effect {
 
     @Override
     public void onEnd(LivingEntity entity) {}
-
-    @Override
-    public void onUpdated(LivingEntity entity, int amplifier) {}
 }

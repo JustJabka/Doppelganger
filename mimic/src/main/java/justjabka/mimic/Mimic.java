@@ -4,8 +4,7 @@ import justjabka.doppelganger.DoppelgangerRegistries;
 import justjabka.doppelganger.attribute.generic.BaseAttribute;
 import justjabka.doppelganger.effect.Effect;
 import justjabka.mimic.attribute.DodgeAttribute;
-import justjabka.mimic.effect.BleedingEffect;
-import justjabka.mimic.effect.IronSkinEffect;
+import justjabka.mimic.effect.*;
 import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.NonNull;
@@ -19,6 +18,9 @@ public final class Mimic extends JavaPlugin {
         // Showcase effects
         registerEffect(new BleedingEffect());
         registerEffect(new IronSkinEffect());
+        registerEffect(new FreezingEffect());
+        registerEffect(new GrowthEffect());
+        registerEffect(new ShrinkEffect());
 
         // Showcase attributes
         registerAttribute(new DodgeAttribute());

@@ -92,6 +92,7 @@ public class EffectInstance implements PersistentHolder {
 
     public void start(LivingEntity entity) {
         updateEntityData(entity);
+        this.effect.addAttributeModifiers(entity, this.amplifier);
         this.effect.onStart(entity, this.amplifier);
     }
 
@@ -115,6 +116,7 @@ public class EffectInstance implements PersistentHolder {
     }
 
     public void end(LivingEntity entity) {
+        this.effect.removeAttributeModifiers(entity);
         this.effect.onEnd(entity);
 
         removeContainerData(entity, getKey());
@@ -156,7 +158,9 @@ public class EffectInstance implements PersistentHolder {
 
         if (changed) {
             updateEntityData(entity);
-            this.effect.onUpdated(entity, this.amplifier);
+
+            this.effect.removeAttributeModifiers(entity);
+            this.effect.addAttributeModifiers(entity, this.amplifier);
         }
 
         return changed;
