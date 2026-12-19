@@ -68,23 +68,23 @@ public class EffectInstance implements Keyed {
     }
 
     public EffectInstance withEffect(Effect effect) {
-        return new EffectInstance(effect, this.duration, this.amplifier, this.ambient, this.visible);
+        return new EffectInstance(effect, this.duration, this.amplifier, this.ambient, this.visible, this.showIcon);
     }
 
     public EffectInstance withAmplifier(int amplifier) {
-        return new EffectInstance(this.effect, this.duration, amplifier, this.ambient, this.visible);
+        return new EffectInstance(this.effect, this.duration, amplifier, this.ambient, this.visible, this.showIcon);
     }
 
     public EffectInstance withDuration(int duration) {
-        return new EffectInstance(this.effect, duration, this.amplifier, this.ambient, this.visible);
+        return new EffectInstance(this.effect, duration, this.amplifier, this.ambient, this.visible, this.showIcon);
     }
 
     public EffectInstance withAmbient(boolean ambient) {
-        return new EffectInstance(this.effect, this.duration, this.amplifier, ambient, this.visible);
+        return new EffectInstance(this.effect, this.duration, this.amplifier, ambient, this.visible, this.showIcon);
     }
 
     public EffectInstance withVisibility(boolean visible) {
-        return new EffectInstance(this.effect, this.duration, this.amplifier, this.ambient, visible);
+        return new EffectInstance(this.effect, this.duration, this.amplifier, this.ambient, visible, this.showIcon);
     }
 
     public EffectInstance withIcon(boolean showIcon) {
@@ -145,7 +145,7 @@ public class EffectInstance implements Keyed {
             showParticles(entity);
         }
 
-        return true;
+        return !isEnded();
     }
 
     public void onMobRemoved(LivingEntity entity, EntityRemoveEvent.Cause cause) {
@@ -218,9 +218,10 @@ public class EffectInstance implements Keyed {
     }
 
     private void showParticles(LivingEntity entity) {
-        int bound = 4;
+        int bound = entity.isInvisible() ? 15 : 4;
+        int ambientFactor = this.ambient ? 5 : 1;
 
-        if (RANDOM.nextInt(bound) != 0) return;
+        if (RANDOM.nextInt(bound * ambientFactor) != 0) return;
 
         entity.getWorld().spawnParticle(
                 Particle.ENTITY_EFFECT,

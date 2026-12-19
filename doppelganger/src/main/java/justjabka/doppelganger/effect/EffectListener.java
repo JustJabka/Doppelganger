@@ -20,6 +20,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 
+import java.util.Collection;
 import java.util.List;
 
 public class EffectListener implements Listener {
@@ -50,7 +51,8 @@ public class EffectListener implements Listener {
         double damage = event.getFinalDamage();
         if (damage <= 0) return;
 
-        for (EffectInstance effect : EffectManager.getActiveEffects(entity)) {
+        Collection<EffectInstance> activeEffects = EffectManager.getActiveEffects(entity);
+        for (EffectInstance effect : List.copyOf(activeEffects)) {
             effect.onMobHurt(entity, event.getDamageSource(), damage);
         }
     }

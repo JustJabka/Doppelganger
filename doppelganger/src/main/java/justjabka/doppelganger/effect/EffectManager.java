@@ -26,7 +26,7 @@ public final class EffectManager {
     }
 
     // Wrapper around ActiveEffects object because static maps are worse than Hitler
-    public @Nullable EffectInstance getActiveEffect(LivingEntity entity, Effect effect) {
+    public static @Nullable EffectInstance getActiveEffect(LivingEntity entity, Effect effect) {
         return getActiveEffectsObject(entity).getActiveEffect(effect);
     }
 
@@ -72,9 +72,16 @@ public final class EffectManager {
     }
 
     static void tickEffects() {
-        for (var entry : ACTIVE_EFFECTS.entrySet()) {
-            if (!(Bukkit.getEntity(entry.getKey()) instanceof LivingEntity entity)) continue;
-            getActiveEffectsObject(entity).tickEffects();
+        var it = ACTIVE_EFFECTS.entrySet().iterator();
+
+        while (it.hasNext()) {
+            UUID uuid = it.next().getKey();
+
+            if (Bukkit.getEntity(uuid) instanceof LivingEntity entity) {
+                getActiveEffectsObject(entity).tickEffects();
+            } else {
+                it.remove();
+            }
         }
     }
 

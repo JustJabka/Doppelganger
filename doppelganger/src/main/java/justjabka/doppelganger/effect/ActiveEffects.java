@@ -55,6 +55,12 @@ public class ActiveEffects {
 
     protected void writeData() {
         PersistentDataContainer pdc = entity().getPersistentDataContainer();
+
+        if (this.activeEffects.isEmpty()) {
+            pdc.remove(ACTIVE_EFFECTS_KEY);
+            return;
+        }
+
         EffectInstance.Codec.writeList(pdc, ACTIVE_EFFECTS_KEY, List.copyOf(this.getActiveEffects()));
     }
 
@@ -136,6 +142,8 @@ public class ActiveEffects {
 
     // Events
     protected void tickEffects() {
+        if (this.activeEffects.isEmpty()) return;
+
         Iterator<Effect> iterator = this.activeEffects.keySet().iterator();
 
         try {
@@ -202,7 +210,7 @@ public class ActiveEffects {
         );
 
         packet.setShowIcon(effect.showIcon());
-        packet.setAmbient(false);
+        packet.setAmbient(effect.isAmbient());
 
         pm.sendPacket(player, packet);
     }
