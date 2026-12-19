@@ -45,7 +45,7 @@ public final class EffectHolderItems {
 
     private static void storeEffectHolder(List<EffectInstance> effects, ItemStack item) {
         ItemMeta meta = item.getItemMeta();
-        EffectInstance.Codec.writeList(meta.getPersistentDataContainer(), EffectManager.POTION_CONTENTS_KEY, effects);
+        EffectInstance.Codec.writeList(meta.getPersistentDataContainer(), PotionContents.POTION_CONTENTS_KEY, effects);
         item.setItemMeta(meta);
     }
 }

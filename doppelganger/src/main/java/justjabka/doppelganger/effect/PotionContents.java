@@ -1,9 +1,11 @@
 package justjabka.doppelganger.effect;
 
+import justjabka.doppelganger.Doppelganger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Color;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 
@@ -12,6 +14,8 @@ import java.text.DecimalFormatSymbols;
 import java.util.*;
 
 public record PotionContents(List<EffectInstance> effects, Optional<String> customName, Optional<Color> customColor) {
+
+    public static final NamespacedKey POTION_CONTENTS_KEY = Doppelganger.key("potion_contents");
 
     private static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
 

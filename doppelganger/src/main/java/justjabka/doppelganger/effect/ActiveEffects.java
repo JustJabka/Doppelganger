@@ -1,0 +1,226 @@
+package justjabka.doppelganger.effect;
+
+import com.github.retrooper.packetevents.manager.player.PlayerManager;
+import com.github.retrooper.packetevents.protocol.potion.PotionType;
+import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRemoveEntityEffect;
+import justjabka.doppelganger.Doppelganger;
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityRemoveEvent;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffectType;
+import org.jspecify.annotations.Nullable;
+
+import java.util.*;
+
+public class ActiveEffects {
+
+    public static final NamespacedKey ACTIVE_EFFECTS_KEY = Doppelganger.key("active_effects");
+
+    private final UUID uuid;
+    private final Map<Effect, EffectInstance> activeEffects;
+
+    public ActiveEffects(UUID uuid) {
+        this.uuid = uuid;
+        this.activeEffects = new HashMap<>();
+    }
+
+    private LivingEntity entity() {
+        return (LivingEntity) Bukkit.getEntity(this.uuid);
+    }
+
+    // Data Storage
+    protected Map<Effect, EffectInstance> getActiveEffectsMap() {
+        return this.activeEffects;
+    }
+
+    protected void readData() {
+        PersistentDataContainer pdc = entity().getPersistentDataContainer();
+
+        List<EffectInstance> activeEffects = EffectInstance.Codec.readList(
+                pdc.getOrDefault(ACTIVE_EFFECTS_KEY, PersistentDataType.LIST.dataContainers(), List.of())
+        );
+        removeAllEffectsNoUpdate();
+
+        for (EffectInstance effect : activeEffects) {
+            this.activeEffects.put(effect.getEffect(), effect);
+            showEffectIconPacket(effect);
+        }
+    }
+
+    protected void writeData() {
+        PersistentDataContainer pdc = entity().getPersistentDataContainer();
+        EffectInstance.Codec.writeList(pdc, ACTIVE_EFFECTS_KEY, List.copyOf(this.getActiveEffects()));
+    }
+
+    // API
+    public @Nullable EffectInstance getActiveEffect(Effect effect) {
+        return this.activeEffects.get(effect);
+    }
+
+    public Collection<EffectInstance> getActiveEffects() {
+        return this.activeEffects.values();
+    }
+
+    public boolean hasEffect(Effect effect) {
+        return getActiveEffect(effect) != null;
+    }
+
+    public boolean addEffect(EffectInstance newEffect) {
+        // TODO: implement effect immunity
+
+        EffectInstance currentEffect = getActiveEffect(newEffect.getEffect());
+
+        boolean changed = false;
+        if (currentEffect == null) {
+            this.activeEffects.put(newEffect.getEffect(), newEffect);
+            onEffectAdded(newEffect);
+            newEffect.onEffectAdded(entity());
+            changed = true;
+        } else if (currentEffect.update(newEffect)) {
+            onEffectUpdated(currentEffect, true);
+            changed = true;
+        }
+
+        newEffect.onEffectStarted(entity());
+        return changed;
+    }
+
+    public void addEffects(List<EffectInstance> effects) {
+        for (EffectInstance effect : effects) {
+            addEffect(effect);
+        }
+    }
+
+    public boolean addEffect(EffectInstance newEffect, double intensity) {
+        final int duration = newEffect.isFinite()
+                ? (int) (newEffect.getDuration() * intensity)
+                : newEffect.getDuration();
+        return addEffect(newEffect.withDuration(duration));
+    }
+
+    public boolean removeEffect(Effect effect) {
+        EffectInstance effectInstance = removeEffectNoUpdate(effect);
+
+        if (effectInstance != null) {
+            onEffectsRemoved(List.of(effectInstance));
+            return true;
+        }
+
+        return false;
+    }
+
+    public @Nullable EffectInstance removeEffectNoUpdate(Effect effect) {
+        return this.activeEffects.remove(effect);
+    }
+
+    public boolean removeAllEffects() {
+        if (this.activeEffects.isEmpty()) return false;
+
+        Map<Effect, EffectInstance> copy = new HashMap<>(this.activeEffects);
+        removeAllEffectsNoUpdate();
+        onEffectsRemoved(copy.values());
+        entity().getPersistentDataContainer().remove(ACTIVE_EFFECTS_KEY);
+
+        return true;
+    }
+
+    public void removeAllEffectsNoUpdate() {
+        activeEffects.clear();
+    }
+
+    // Events
+    protected void tickEffects() {
+        Iterator<Effect> iterator = this.activeEffects.keySet().iterator();
+
+        try {
+            while (iterator.hasNext()) {
+                EffectInstance effect = this.activeEffects.get(iterator.next());
+
+                if (!effect.tick(entity())) {
+                    iterator.remove();
+                    onEffectsRemoved(List.of(effect));
+                }  else if (effect.getDuration() % 600 == 0) {
+                    onEffectUpdated(effect, false);
+                }
+            }
+
+            writeData();
+        } catch (ConcurrentModificationException _) {}
+    }
+
+    private void onEffectAdded(EffectInstance effect) {
+        effect.getEffect().addAttributeModifiers(entity(), effect.getAmplifier());
+        showEffectIconPacket(effect);
+    }
+
+    private void onEffectUpdated(EffectInstance effect, boolean refreshAttributes) {
+        if (refreshAttributes) {
+            Effect effectType = effect.getEffect();
+
+            effectType.removeAttributeModifiers(entity());
+            effectType.addAttributeModifiers(entity(), effect.getAmplifier());
+        }
+
+        showEffectIconPacket(effect);
+    }
+
+    private void onEffectsRemoved(Collection<EffectInstance> removedEffects) {
+        for (EffectInstance effect : removedEffects) {
+            effect.getEffect().removeAttributeModifiers(entity());
+
+            hideEffectIconPacket(effect);
+        }
+    }
+
+    protected void triggerOnDeathEffects(EntityRemoveEvent.Cause cause) {
+        for (EffectInstance effect : List.copyOf(getActiveEffects())) {
+            effect.onMobRemoved(entity(), cause);
+        }
+
+        removeAllEffects();
+    }
+
+    // Icon Display
+    // TODO: somehow trick vanilla client to display more than 2 icons of luck and unluck (shaders crutches go brrrr)
+    private void showEffectIconPacket(EffectInstance effect) {
+        if (!(entity() instanceof Player player)) return;
+
+        PlayerManager pm = Doppelganger.getPlayerManager();
+
+        WrapperPlayServerEntityEffect packet = new WrapperPlayServerEntityEffect(
+                player.getEntityId(),
+                getEffectRowByCategory(effect.getEffect()),
+                effect.getAmplifier(),
+                effect.getDuration(),
+                (byte) 0b11
+        );
+
+        packet.setShowIcon(effect.showIcon());
+        packet.setAmbient(false);
+
+        pm.sendPacket(player, packet);
+    }
+
+    private void hideEffectIconPacket(EffectInstance effect) {
+        if (!(entity() instanceof Player player)) return;
+
+        PlayerManager pm = Doppelganger.getPlayerManager();
+
+        WrapperPlayServerRemoveEntityEffect removePacket =
+                new WrapperPlayServerRemoveEntityEffect(player.getEntityId(), getEffectRowByCategory(effect.getEffect()));
+        pm.sendPacket(player, removePacket);
+    }
+
+    // Minecraft renders effects in hud in two rows
+    // First row is only for beneficial effects
+    // Seconds is for negative and neutral effects
+    private PotionType getEffectRowByCategory(Effect effect) {
+        return effect.getCategory() == PotionEffectType.Category.BENEFICIAL ? PotionTypes.LUCK : PotionTypes.UNLUCK;
+    }
+}

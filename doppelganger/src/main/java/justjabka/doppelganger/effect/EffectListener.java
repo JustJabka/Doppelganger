@@ -135,7 +135,7 @@ public class EffectListener implements Listener {
 
         AreaEffectCloud cloud = event.getAreaEffectCloud();
         cloud.getPersistentDataContainer().set(
-                EffectManager.POTION_CONTENTS_KEY,
+                PotionContents.POTION_CONTENTS_KEY,
                 PersistentDataType.LIST.dataContainers(),
                 list
         );
