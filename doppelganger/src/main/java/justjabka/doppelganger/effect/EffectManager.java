@@ -119,7 +119,9 @@ public final class EffectManager {
     }
 
     public static boolean applyEffect(LivingEntity entity, EffectInstance newEffect, double intensity) {
-        int duration = (int) (newEffect.getDuration() * intensity);
+        final int duration = newEffect.isFinite()
+                ? (int) (newEffect.getDuration() * intensity)
+                : newEffect.getDuration();
         return applyEffect(entity, newEffect.withDuration(duration));
     }
 
