@@ -29,25 +29,8 @@ public final class EffectManager {
 
     private static final Map<UUID, Map<Effect, EffectInstance>> ACTIVE_EFFECTS = new HashMap<>();
 
-    // Keys
     public static final NamespacedKey ACTIVE_EFFECTS_KEY = Doppelganger.key("active_effects");
     public static final NamespacedKey POTION_CONTENTS_KEY = Doppelganger.key("potion_contents");
-
-    public static final NamespacedKey ID_KEY = Doppelganger.key("id");
-
-    public static final NamespacedKey DURATION_KEY = Doppelganger.key("duration");
-    public static final NamespacedKey AMPLIFIER_KEY = Doppelganger.key("amplifier");
-    public static final NamespacedKey SHOW_PARTICLES_KEY = Doppelganger.key("show_particles");
-
-    // Constants
-    public static final int DEFAULT_DURATION = 90 * 20;
-    public static final int DEFAULT_AMPLIFIER = 0;
-
-    public static final boolean DEFAULT_SHOW_PARTICLES = true;
-    public static final int INFINITE_DURATION = -1;
-
-    public static final int MAX_DURATION = Integer.MAX_VALUE;
-    public static final int MAX_AMPLIFIER = 255;
 
     // Active Effects
     private static Map<Effect, EffectInstance> getActiveEffectsMap(LivingEntity entity) {
@@ -227,7 +210,7 @@ public final class EffectManager {
                 (byte) 0b11
         );
 
-        packet.setShowIcon(true);
+        packet.setShowIcon(effect.showIcon());
         packet.setAmbient(false);
 
         pm.sendPacket(player, packet);

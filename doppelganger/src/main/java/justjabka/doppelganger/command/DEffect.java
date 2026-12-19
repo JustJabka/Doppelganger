@@ -50,6 +50,12 @@ public class DEffect {
     public static final TranslatableComponent RESPONSE_CLEAR_SPECIFIC_SINGLE = Component.translatable("commands.effect.clear.specific.success.single");
     public static final TranslatableComponent RESPONSE_CLEAR_SPECIFIC_MULTIPLE = Component.translatable("commands.effect.clear.specific.success.multiple");
 
+    private static final int DEFAULT_DURATION = 90 * 20;
+    private static final int DEFAULT_AMPLIFIER = 0;
+    private static final boolean DEFAULT_AMBIENT = false;
+    private static final boolean DEFAULT_SHOW_PARTICLES = true;
+    private static final boolean DEFAULT_SHOW_ICON = true;
+
     public static LiteralCommandNode<CommandSourceStack> build() {
         return Commands.literal("deffect")
                 .requires(ctx -> ctx.getSender().hasPermission("%s.command.deffect".formatted(Doppelganger.NAMESPACE)))
@@ -76,23 +82,23 @@ public class DEffect {
                                                         ctx.getSource(),
                                                         getEntities(ctx),
                                                         getEffect(ctx),
-                                                        EffectManager.DEFAULT_DURATION,
-                                                        EffectManager.DEFAULT_AMPLIFIER,
-                                                        EffectManager.DEFAULT_SHOW_PARTICLES
+                                                        DEFAULT_DURATION,
+                                                        DEFAULT_AMPLIFIER,
+                                                        DEFAULT_SHOW_PARTICLES
                                                 )
                                         )
-                                        .then(Commands.argument("duration", IntegerArgumentType.integer(1, EffectManager.MAX_DURATION))
+                                        .then(Commands.argument("duration", IntegerArgumentType.integer(1, EffectInstance.MAX_DURATION))
                                                 .executes(
                                                         ctx -> giveEffect(
                                                                 ctx.getSource(),
                                                                 getEntities(ctx),
                                                                 getEffect(ctx),
                                                                 IntegerArgumentType.getInteger(ctx, "duration"),
-                                                                EffectManager.DEFAULT_AMPLIFIER,
-                                                                EffectManager.DEFAULT_SHOW_PARTICLES
+                                                                DEFAULT_AMPLIFIER,
+                                                                DEFAULT_SHOW_PARTICLES
                                                         )
                                                 )
-                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectManager.MAX_AMPLIFIER))
+                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectInstance.MAX_AMPLIFIER))
                                                         .executes(
                                                                 ctx -> giveEffect(
                                                                         ctx.getSource(),
@@ -100,7 +106,7 @@ public class DEffect {
                                                                         getEffect(ctx),
                                                                         IntegerArgumentType.getInteger(ctx, "duration"),
                                                                         IntegerArgumentType.getInteger(ctx, "amplifier"),
-                                                                        EffectManager.DEFAULT_SHOW_PARTICLES
+                                                                        DEFAULT_SHOW_PARTICLES
                                                                 )
                                                         )
                                                         .then(Commands.argument("hideParticles", BoolArgumentType.bool())
@@ -123,20 +129,20 @@ public class DEffect {
                                                                 ctx.getSource(),
                                                                 getEntities(ctx),
                                                                 getEffect(ctx),
-                                                                EffectManager.INFINITE_DURATION,
-                                                                EffectManager.DEFAULT_AMPLIFIER,
-                                                                EffectManager.DEFAULT_SHOW_PARTICLES
+                                                                EffectInstance.INFINITE_DURATION,
+                                                                DEFAULT_AMPLIFIER,
+                                                                DEFAULT_SHOW_PARTICLES
                                                         )
                                                 )
-                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectManager.MAX_AMPLIFIER))
+                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectInstance.MAX_AMPLIFIER))
                                                         .executes(
                                                                 ctx -> giveEffect(
                                                                         ctx.getSource(),
                                                                         getEntities(ctx),
                                                                         getEffect(ctx),
-                                                                        EffectManager.INFINITE_DURATION,
+                                                                        EffectInstance.INFINITE_DURATION,
                                                                         IntegerArgumentType.getInteger(ctx, "amplifier"),
-                                                                        EffectManager.DEFAULT_SHOW_PARTICLES
+                                                                        DEFAULT_SHOW_PARTICLES
                                                                 )
                                                         )
                                                         .then(Commands.argument("hideParticles", BoolArgumentType.bool())
@@ -145,7 +151,7 @@ public class DEffect {
                                                                                 ctx.getSource(),
                                                                                 getEntities(ctx),
                                                                                 getEffect(ctx),
-                                                                                EffectManager.INFINITE_DURATION,
+                                                                                EffectInstance.INFINITE_DURATION,
                                                                                 IntegerArgumentType.getInteger(ctx, "amplifier"),
                                                                                 !BoolArgumentType.getBool(ctx, "hideParticles")
                                                                         )
@@ -186,7 +192,7 @@ public class DEffect {
 
         for (Entity entity : entities) {
             if (!(entity instanceof LivingEntity livingEntity)) continue;
-            EffectInstance instance = new EffectInstance(effect, duration, amplifier, particles);
+            EffectInstance instance = new EffectInstance(effect, duration, amplifier, false, particles);
 
             if (!EffectManager.addEffect(livingEntity, instance)) continue;
             successCount++;

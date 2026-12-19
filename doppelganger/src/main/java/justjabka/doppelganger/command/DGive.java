@@ -11,13 +11,12 @@ import io.papermc.paper.command.brigadier.MessageComponentSerializer;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import justjabka.doppelganger.Doppelganger;
-import justjabka.doppelganger.effect.EffectHolderItems;
 import justjabka.doppelganger.command.argument.EffectArgument;
 import justjabka.doppelganger.command.argument.EffectHolderArgument;
-import justjabka.doppelganger.effect.EffectHolder;
 import justjabka.doppelganger.effect.Effect;
+import justjabka.doppelganger.effect.EffectHolder;
+import justjabka.doppelganger.effect.EffectHolderItems;
 import justjabka.doppelganger.effect.EffectInstance;
-import justjabka.doppelganger.effect.EffectManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.entity.Player;
@@ -48,15 +47,15 @@ public class DGive {
                         .then(Commands.literal("effect_holder")
                                 .then(Commands.argument("effect", new EffectArgument())
                                         .then(Commands.literal("infinite")
-                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectManager.MAX_AMPLIFIER))
+                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectInstance.MAX_AMPLIFIER))
                                                         .then(Commands.argument("holder", new EffectHolderArgument())
                                                                 .executes(ctx ->
-                                                                        giveEffectHolder(ctx, EffectManager.INFINITE_DURATION))
+                                                                        giveEffectHolder(ctx, EffectInstance.INFINITE_DURATION))
                                                         )
                                                 )
                                         )
-                                        .then(Commands.argument("duration", IntegerArgumentType.integer(1, EffectManager.MAX_DURATION))
-                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectManager.MAX_AMPLIFIER))
+                                        .then(Commands.argument("duration", IntegerArgumentType.integer(1, EffectInstance.MAX_DURATION))
+                                                .then(Commands.argument("amplifier", IntegerArgumentType.integer(0, EffectInstance.MAX_AMPLIFIER))
                                                         .then(Commands.argument("holder", new EffectHolderArgument())
                                                                 .executes(ctx ->
                                                                         giveEffectHolder(ctx, IntegerArgumentType.getInteger(ctx, "duration")))
@@ -73,7 +72,7 @@ public class DGive {
         final EffectHolder holder = ctx.getArgument("holder", EffectHolder.class);
 
         final int amplifier = IntegerArgumentType.getInteger(ctx, "amplifier");
-        EffectInstance instance = new EffectInstance(effect, duration, amplifier, true);
+        EffectInstance instance = new EffectInstance(effect, duration, amplifier, false, true, true);
 
         ItemStack item = EffectHolderItems.createEffectHolder(instance, holder);
 

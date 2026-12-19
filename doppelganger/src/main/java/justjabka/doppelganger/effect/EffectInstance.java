@@ -21,55 +21,74 @@ import java.util.Random;
 @NullMarked
 public class EffectInstance implements Keyed {
 
+    public static final int AMBIENT_ALPHA = (int) Math.floor(38.25F);
+    public static final int INFINITE_DURATION = -1;
+    public static final int MAX_DURATION = Integer.MAX_VALUE;
+    public static final int MAX_AMPLIFIER = 255;
+
     private static final Random RANDOM = new Random();
 
     private final Effect effect;
     private int duration;
     private int amplifier;
+    private boolean ambient;
     private boolean visible;
+    private boolean showIcon;
 
-    public EffectInstance(Effect effect) {
-        this.effect = effect;
-        this.duration = EffectManager.DEFAULT_DURATION;
-        this.amplifier = EffectManager.DEFAULT_AMPLIFIER;
-        this.visible = EffectManager.DEFAULT_SHOW_PARTICLES;
+    public EffectInstance(final Effect effect) {
+        this(effect, 0, 0);
     }
 
-    public EffectInstance(Effect effect, int duration) {
-        this.effect = effect;
-        this.duration = duration;
-        this.amplifier = EffectManager.DEFAULT_AMPLIFIER;
-        this.visible = EffectManager.DEFAULT_SHOW_PARTICLES;
+    public EffectInstance(final Effect effect, final int duration) {
+        this(effect, duration, 0);
     }
 
-    public EffectInstance(Effect effect, int duration, int amplifier) {
-        this.effect = effect;
-        this.duration = duration;
-        this.amplifier = amplifier;
-        this.visible = EffectManager.DEFAULT_SHOW_PARTICLES;
+    public EffectInstance(final Effect effect, final int duration, final int amplifier) {
+        this(effect, duration, amplifier, false, true);
     }
 
-    public EffectInstance(Effect effect, int duration, int amplifier, boolean visible) {
+    public EffectInstance(final Effect effect, final int duration, final int amplifier, final boolean ambient, final boolean visible) {
+        this(effect, duration, amplifier, ambient, visible, visible);
+    }
+
+    public EffectInstance(
+            final Effect effect,
+            final int duration,
+            final int amplifier,
+            final boolean ambient,
+            final boolean visible,
+            final boolean showIcon
+    ) {
         this.effect = effect;
         this.duration = duration;
-        this.amplifier = amplifier;
+        this.amplifier = Math.clamp(amplifier, 0, MAX_AMPLIFIER);
+        this.ambient = ambient;
         this.visible = visible;
+        this.showIcon = showIcon;
     }
 
     public EffectInstance withEffect(Effect effect) {
-        return new EffectInstance(effect, this.duration, this.amplifier, this.visible);
+        return new EffectInstance(effect, this.duration, this.amplifier, this.ambient, this.visible);
     }
 
     public EffectInstance withAmplifier(int amplifier) {
-        return new EffectInstance(this.effect, this.duration, amplifier, this.visible);
+        return new EffectInstance(this.effect, this.duration, amplifier, this.ambient, this.visible);
     }
 
     public EffectInstance withDuration(int duration) {
-        return new EffectInstance(this.effect, duration, this.amplifier, this.visible);
+        return new EffectInstance(this.effect, duration, this.amplifier, this.ambient, this.visible);
+    }
+
+    public EffectInstance withAmbient(boolean ambient) {
+        return new EffectInstance(this.effect, this.duration, this.amplifier, ambient, this.visible);
     }
 
     public EffectInstance withVisibility(boolean visible) {
-        return new EffectInstance(this.effect, this.duration, this.amplifier, visible);
+        return new EffectInstance(this.effect, this.duration, this.amplifier, this.ambient, visible);
+    }
+
+    public EffectInstance withIcon(boolean showIcon) {
+        return new EffectInstance(this.effect, this.duration, this.amplifier, this.ambient, this.visible, showIcon);
     }
 
     @Override
@@ -89,8 +108,16 @@ public class EffectInstance implements Keyed {
         return this.amplifier;
     }
 
+    public boolean isAmbient() {
+        return this.ambient;
+    }
+
     public boolean isVisible() {
         return this.visible;
+    }
+
+    public boolean showIcon() {
+        return this.showIcon;
     }
 
     public void onEffectStarted(LivingEntity entity) {
@@ -152,8 +179,18 @@ public class EffectInstance implements Keyed {
             }
         }
 
+        if (!takeOver.ambient && this.ambient || changed) {
+            this.ambient = takeOver.ambient;
+            changed = true;
+        }
+
         if (takeOver.visible != this.visible) {
             this.visible = takeOver.visible;
+            changed = true;
+        }
+
+        if (takeOver.showIcon != this.showIcon) {
+            this.showIcon = takeOver.showIcon;
             changed = true;
         }
 
@@ -173,7 +210,7 @@ public class EffectInstance implements Keyed {
     }
 
     public boolean isInfinite() {
-        return this.duration == EffectManager.INFINITE_DURATION;
+        return this.duration == INFINITE_DURATION;
     }
 
     public boolean isFinite() {
@@ -192,7 +229,7 @@ public class EffectInstance implements Keyed {
                 0,
                 0,
                 0,
-                this.effect.getColor()
+                isAmbient() ? this.effect.getColor().setAlpha(AMBIENT_ALPHA) : this.effect.getColor()
         );
     }
 
@@ -218,24 +255,36 @@ public class EffectInstance implements Keyed {
 
     public static class Codec {
 
+        public static final NamespacedKey ID_KEY = Doppelganger.key("id");
+
+        public static final NamespacedKey DURATION_KEY = Doppelganger.key("duration");
+        public static final NamespacedKey AMPLIFIER_KEY = Doppelganger.key("amplifier");
+        public static final NamespacedKey AMBIENT_KEY = Doppelganger.key("ambient");
+        public static final NamespacedKey SHOW_PARTICLES_KEY = Doppelganger.key("show_particles");
+        public static final NamespacedKey SHOW_ICON_KEY = Doppelganger.key("show_icon");
+
         public static @Nullable EffectInstance read(PersistentDataContainer pdc) {
             if (pdc.isEmpty()) return null;
 
             final Effect effect = getEffect(pdc);
             if (effect == null) return null;
 
-            final int duration = pdc.getOrDefault(EffectManager.DURATION_KEY, PersistentDataType.INTEGER, EffectManager.DEFAULT_DURATION);
-            final int amplifier = pdc.getOrDefault(EffectManager.AMPLIFIER_KEY, PersistentDataType.INTEGER, EffectManager.DEFAULT_AMPLIFIER);
-            final boolean visibility = pdc.getOrDefault(EffectManager.SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, EffectManager.DEFAULT_SHOW_PARTICLES);
+            final int duration = pdc.getOrDefault(DURATION_KEY, PersistentDataType.INTEGER, 0);
+            final int amplifier = pdc.getOrDefault(AMPLIFIER_KEY, PersistentDataType.INTEGER, 0);
+            final boolean ambient = pdc.getOrDefault(AMBIENT_KEY, PersistentDataType.BOOLEAN, false);
+            final boolean visibility = pdc.getOrDefault(SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, true);
+            final boolean showIcon = pdc.getOrDefault(SHOW_ICON_KEY, PersistentDataType.BOOLEAN, true);
 
-            return new EffectInstance(effect, duration, amplifier, visibility);
+            return new EffectInstance(effect, duration, amplifier, ambient, visibility, showIcon);
         }
 
         public static void write(PersistentDataContainer pdc, EffectInstance effect) {
-            pdc.set(EffectManager.ID_KEY, PersistentDataType.STRING, effect.getKey().asString());
-            pdc.set(EffectManager.DURATION_KEY, PersistentDataType.INTEGER, effect.getDuration());
-            pdc.set(EffectManager.AMPLIFIER_KEY, PersistentDataType.INTEGER, effect.getAmplifier());
-            pdc.set(EffectManager.SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, effect.isVisible());
+            pdc.set(ID_KEY, PersistentDataType.STRING, effect.getKey().asString());
+            pdc.set(DURATION_KEY, PersistentDataType.INTEGER, effect.getDuration());
+            pdc.set(AMPLIFIER_KEY, PersistentDataType.INTEGER, effect.getAmplifier());
+            pdc.set(AMBIENT_KEY, PersistentDataType.BOOLEAN, effect.isAmbient());
+            pdc.set(SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, effect.isVisible());
+            pdc.set(SHOW_ICON_KEY, PersistentDataType.BOOLEAN, effect.showIcon());
         }
 
         public static List<EffectInstance> readList(List<PersistentDataContainer> pdc) {
@@ -267,7 +316,7 @@ public class EffectInstance implements Keyed {
         }
 
         private static @Nullable Effect getEffect(PersistentDataContainer pdc) {
-            String effectStr = pdc.get(EffectManager.ID_KEY, PersistentDataType.STRING);
+            String effectStr = pdc.get(ID_KEY, PersistentDataType.STRING);
             if (effectStr == null) return null;
 
             NamespacedKey effectKey = NamespacedKey.fromString(effectStr);
