@@ -6,19 +6,25 @@ import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRemoveEntityEffect;
 import justjabka.doppelganger.Doppelganger;
-import justjabka.doppelganger.common.PersistentHolder;
+import justjabka.doppelganger.DoppelgangerRegistries;
+import org.bukkit.Keyed;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffectType;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 @NullMarked
-public class EffectInstance implements PersistentHolder {
+public class EffectInstance implements Keyed {
 
     private static final Random RANDOM = new Random();
 
@@ -76,11 +82,6 @@ public class EffectInstance implements PersistentHolder {
         return this.effect.getKey();
     }
 
-    @Override
-    public NamespacedKey getContainerKey() {
-        return EffectManager.ACTIVE_EFFECTS_KEY;
-    }
-
     public Effect getEffect() {
         return this.effect;
     }
@@ -98,9 +99,6 @@ public class EffectInstance implements PersistentHolder {
     }
 
     public void start(LivingEntity entity) {
-        updateEntityData(entity);
-
-        // TODO: finish ts
         if (entity instanceof Player player) {
             addClientSideEffect(player);
         }
@@ -109,10 +107,10 @@ public class EffectInstance implements PersistentHolder {
         this.effect.onStart(entity, this.amplifier);
     }
 
-    public void tick(LivingEntity entity) {
+    public boolean tick(LivingEntity entity) {
         if (isEnded()) {
             end(entity);
-            return;
+            return false;
         }
 
         if (isFinite()) {
@@ -125,24 +123,16 @@ public class EffectInstance implements PersistentHolder {
             showParticles(entity);
         }
 
-        updateEntityData(entity);
+        return true;
     }
 
     public void end(LivingEntity entity) {
-        this.effect.removeAttributeModifiers(entity);
-        this.effect.onEnd(entity);
-
         if (entity instanceof Player player) {
             removeClientSideEffect(player);
         }
 
-        removeContainerData(entity, getKey());
-    }
-
-    public void updateEntityData(LivingEntity entity) {
-        setEntryInt(entity, EffectManager.DURATION_KEY, this.duration);
-        setEntryInt(entity, EffectManager.AMPLIFIER_KEY, this.amplifier);
-        setEntryBoolean(entity, EffectManager.SHOW_PARTICLES_KEY, this.visible);
+        this.effect.removeAttributeModifiers(entity);
+        this.effect.onEnd(entity);
     }
 
     private void decreaseDuration() {
@@ -174,8 +164,6 @@ public class EffectInstance implements PersistentHolder {
         }
 
         if (changed) {
-            updateEntityData(entity);
-
             if (entity instanceof Player player) {
                 addClientSideEffect(player);
             }
@@ -274,5 +262,66 @@ public class EffectInstance implements PersistentHolder {
     // Seconds is for negative and neutral effects
     private PotionType getRowByCategory() {
         return this.effect.getCategory() == PotionEffectType.Category.BENEFICIAL ? PotionTypes.LUCK : PotionTypes.UNLUCK;
+    }
+
+    public static class Codec {
+
+        public static @Nullable EffectInstance read(PersistentDataContainer pdc) {
+            if (pdc.isEmpty()) return null;
+
+            final Effect effect = getEffect(pdc);
+            if (effect == null) return null;
+
+            final int duration = pdc.getOrDefault(EffectManager.DURATION_KEY, PersistentDataType.INTEGER, EffectManager.DEFAULT_DURATION);
+            final int amplifier = pdc.getOrDefault(EffectManager.AMPLIFIER_KEY, PersistentDataType.INTEGER, EffectManager.DEFAULT_AMPLIFIER);
+            final boolean visibility = pdc.getOrDefault(EffectManager.SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, EffectManager.DEFAULT_SHOW_PARTICLES);
+
+            return new EffectInstance(effect, duration, amplifier, visibility);
+        }
+
+        public static void write(PersistentDataContainer pdc, EffectInstance effect) {
+            pdc.set(EffectManager.ID_KEY, PersistentDataType.STRING, effect.getKey().asString());
+            pdc.set(EffectManager.DURATION_KEY, PersistentDataType.INTEGER, effect.getDuration());
+            pdc.set(EffectManager.AMPLIFIER_KEY, PersistentDataType.INTEGER, effect.getAmplifier());
+            pdc.set(EffectManager.SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, effect.isVisible());
+        }
+
+        public static List<EffectInstance> readList(List<PersistentDataContainer> pdc) {
+            if (pdc.isEmpty()) return new ArrayList<>();
+
+            List<EffectInstance> list = new ArrayList<>();
+            for (PersistentDataContainer container : pdc) {
+                if (container.isEmpty()) continue;
+
+                EffectInstance instance = read(container);
+                if (instance == null) continue;
+
+                list.add(instance);
+            }
+
+            return List.copyOf(list);
+        }
+
+        public static void writeList(PersistentDataContainer pdc, NamespacedKey key, List<EffectInstance> effects) {
+            List<PersistentDataContainer> list = new ArrayList<>();
+
+            for (EffectInstance effect : effects) {
+                PersistentDataContainer container = pdc.getAdapterContext().newPersistentDataContainer();
+                write(container, effect);
+                list.add(container);
+            }
+
+            pdc.set(key, PersistentDataType.LIST.dataContainers(), list);
+        }
+
+        private static @Nullable Effect getEffect(PersistentDataContainer pdc) {
+            String effectStr = pdc.get(EffectManager.ID_KEY, PersistentDataType.STRING);
+            if (effectStr == null) return null;
+
+            NamespacedKey effectKey = NamespacedKey.fromString(effectStr);
+            if (effectKey == null) return null;
+
+            return DoppelgangerRegistries.EFFECTS.get(effectKey);
+        }
     }
 }

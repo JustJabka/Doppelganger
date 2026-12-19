@@ -1,4 +1,4 @@
-package justjabka.doppelganger.common;
+package justjabka.doppelganger.effect;
 
 import org.bukkit.Material;
 import org.bukkit.potion.PotionEffect;

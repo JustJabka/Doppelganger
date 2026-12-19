@@ -14,7 +14,7 @@ import justjabka.doppelganger.Doppelganger;
 import justjabka.doppelganger.effect.EffectHolderItems;
 import justjabka.doppelganger.command.argument.EffectArgument;
 import justjabka.doppelganger.command.argument.EffectHolderArgument;
-import justjabka.doppelganger.common.EffectHolder;
+import justjabka.doppelganger.effect.EffectHolder;
 import justjabka.doppelganger.effect.Effect;
 import justjabka.doppelganger.effect.EffectInstance;
 import justjabka.doppelganger.effect.EffectManager;

@@ -1,28 +1,34 @@
 package justjabka.doppelganger.effect;
 
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import justjabka.doppelganger.Doppelganger;
-import justjabka.doppelganger.DoppelgangerRegistries;
+import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @NullMarked
 public final class EffectManager {
 
     private EffectManager() {}
 
+    private static final Map<UUID, Map<Effect, EffectInstance>> ACTIVE_EFFECTS = new HashMap<>();
+
     // Keys
     public static final NamespacedKey ACTIVE_EFFECTS_KEY = Doppelganger.key("active_effects");
+    public static final NamespacedKey POTION_CONTENTS_KEY = Doppelganger.key("potion_contents");
+
+    public static final NamespacedKey ID_KEY = Doppelganger.key("id");
+
     public static final NamespacedKey DURATION_KEY = Doppelganger.key("duration");
     public static final NamespacedKey AMPLIFIER_KEY = Doppelganger.key("amplifier");
-
     public static final NamespacedKey SHOW_PARTICLES_KEY = Doppelganger.key("show_particles");
 
     // Constants
@@ -35,55 +41,70 @@ public final class EffectManager {
     public static final int MAX_DURATION = Integer.MAX_VALUE;
     public static final int MAX_AMPLIFIER = 255;
 
-    // Methods
-    private static PersistentDataContainer getEffectsContainer(LivingEntity entity) {
-        PersistentDataContainer pdc = entity.getPersistentDataContainer();
-        return pdc.getOrDefault(
-                ACTIVE_EFFECTS_KEY,
-                PersistentDataType.TAG_CONTAINER,
-                pdc.getAdapterContext().newPersistentDataContainer()
-        );
+    // Active Effects
+    private static Map<Effect, EffectInstance> getActiveEffectsMap(LivingEntity entity) {
+        return ACTIVE_EFFECTS.computeIfAbsent(entity.getUniqueId(), _ -> new HashMap<>());
     }
 
-    public static Set<EffectInstance> getActiveEffects(LivingEntity entity) {
-        PersistentDataContainer container = getEffectsContainer(entity);
-
-        final Set<EffectInstance> activeEffects = new HashSet<>();
-
-        for (NamespacedKey key : container.getKeys()) {
-            Effect effect = DoppelgangerRegistries.EFFECTS.get(key);
-            if (effect == null) continue;
-
-            PersistentDataContainer data = container.get(key, PersistentDataType.TAG_CONTAINER);
-            if (data == null) continue;
-
-            int duration = data.getOrDefault(DURATION_KEY, PersistentDataType.INTEGER, DEFAULT_DURATION);
-            int amplifier = data.getOrDefault(AMPLIFIER_KEY, PersistentDataType.INTEGER, DEFAULT_AMPLIFIER);
-            boolean visible = data.getOrDefault(SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, DEFAULT_SHOW_PARTICLES);
-
-            EffectInstance instance = new EffectInstance(effect, duration, amplifier, visible);
-            activeEffects.add(instance);
-        }
-
-        return activeEffects;
+    public static Collection<EffectInstance> getActiveEffects(LivingEntity entity) {
+        return getActiveEffectsMap(entity).values();
     }
 
     public static @Nullable EffectInstance getActiveEffect(LivingEntity entity, Effect effect) {
-        Set<EffectInstance> activeEffects = getActiveEffects(entity);
+        return getActiveEffectsMap(entity).get(effect);
+    }
 
-        for (EffectInstance instance : activeEffects) {
-            if (!instance.getEffect().equals(effect)) continue;
+    // Some internal shit😎✨
+    static void tickEffects() {
+        for (var entry : ACTIVE_EFFECTS.entrySet()) {
+            if (!(Bukkit.getEntity(entry.getKey()) instanceof LivingEntity entity)) continue;
 
-            return instance;
+            Iterator<Effect> iterator = entry.getValue().keySet().iterator();
+
+            try {
+                while (iterator.hasNext()) {
+                    Effect effectType = iterator.next();
+                    EffectInstance effectInstance = entry.getValue().get(effectType);
+
+                    if (!effectInstance.tick(entity)) {
+                        iterator.remove();
+                    }
+                }
+
+                writeData(entity);
+            } catch (ConcurrentModificationException _) {}
         }
+    }
 
-        return null;
+    static void triggerOnDeathEffects(LivingEntity entity) {
+        // TODO: implement onDeath trigger to the EffectType
+        clearAllEffects(entity);
+    }
+
+    static void readData(LivingEntity entity) {
+        PersistentDataContainer pdc = entity.getPersistentDataContainer();
+
+        List<EffectInstance> activeEffects = EffectInstance.Codec.readList(
+                pdc.getOrDefault(ACTIVE_EFFECTS_KEY, PersistentDataType.LIST.dataContainers(), List.of())
+        );
+        getActiveEffectsMap(entity).clear();
+
+        for (EffectInstance effect : activeEffects) {
+            getActiveEffectsMap(entity).put(effect.getEffect(), effect);
+        }
+    }
+
+     static void writeData(LivingEntity entity) {
+        PersistentDataContainer pdc = entity.getPersistentDataContainer();
+
+        EffectInstance.Codec.writeList(pdc, ACTIVE_EFFECTS_KEY, List.copyOf(getActiveEffects(entity)));
     }
 
     public static boolean applyEffect(LivingEntity entity, EffectInstance newEffect) {
         EffectInstance currentEffect = getActiveEffect(entity, newEffect.getEffect());
 
         if (currentEffect == null) {
+            getActiveEffectsMap(entity).put(newEffect.getEffect(), newEffect);
             newEffect.start(entity);
             return true;
         }
@@ -102,26 +123,52 @@ public final class EffectManager {
         return applyEffect(entity, newEffect.withDuration(duration));
     }
 
-    public static boolean clearEffect(LivingEntity entity, EffectInstance effect) {
-        effect.end(entity);
-        return true;
+    public static boolean clearEffect(LivingEntity entity, Effect effect) {
+        EffectInstance effectInstance = clearEffectNoUpdate(entity, effect);
+
+        if (effectInstance != null) {
+            effectInstance.end(entity);
+            return true;
+        }
+
+        return false;
     }
 
-    public static boolean clearEffect(LivingEntity entity, Effect effect) {
-        EffectInstance instance = EffectManager.getActiveEffect(entity, effect);
-        if (instance == null) return false;
+    public static void clearEffectsNoUpdate(LivingEntity entity) {
+        getActiveEffectsMap(entity).clear();
+    }
 
-        return EffectManager.clearEffect(entity, instance);
+    public static @Nullable EffectInstance clearEffectNoUpdate(LivingEntity entity, Effect effect) {
+        return getActiveEffectsMap(entity).remove(effect);
     }
 
     public static boolean clearAllEffects(LivingEntity entity) {
-        Set<EffectInstance> activeEffects = getActiveEffects(entity);
+        Map<Effect, EffectInstance> activeEffects = getActiveEffectsMap(entity);
         if (activeEffects.isEmpty()) return false;
 
-        for (EffectInstance effect : activeEffects) {
+        for (Effect effect : activeEffects.keySet()) {
             clearEffect(entity, effect);
         }
 
         return true;
+    }
+
+    // Potion Contents
+    static List<PersistentDataContainer> getPotionContentsContainer(PersistentDataContainerView pdc) {
+        return pdc.getOrDefault(POTION_CONTENTS_KEY, PersistentDataType.LIST.dataContainers(), new ArrayList<>());
+    }
+
+    public static List<EffectInstance> getPotionContents(ItemStack item) {
+        return getPotionContents(item.getPersistentDataContainer());
+    }
+
+    public static List<EffectInstance> getPotionContents(Entity entity) {
+        return getPotionContents(entity.getPersistentDataContainer());
+    }
+
+    public static List<EffectInstance> getPotionContents(PersistentDataContainerView pdc) {
+        List<PersistentDataContainer> container = getPotionContentsContainer(pdc);
+
+        return EffectInstance.Codec.readList(container);
     }
 }

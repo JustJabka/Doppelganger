@@ -9,7 +9,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import io.papermc.paper.command.brigadier.argument.CustomArgumentType;
-import justjabka.doppelganger.common.EffectHolder;
+import justjabka.doppelganger.effect.EffectHolder;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.concurrent.CompletableFuture;
@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 @NullMarked
 public class EffectHolderArgument implements CustomArgumentType.Converted<EffectHolder, String> {
     private static final DynamicCommandExceptionType ERROR_INVALID_FLAVOR = new DynamicCommandExceptionType(holder ->
-            new LiteralMessage(holder + " is not a valid effect holer!")
+            new LiteralMessage(holder + " is not a valid effect holder!")
     );
 
     @Override
