@@ -32,9 +32,9 @@ public abstract class Effect implements Keyed, Translatable {
 
     public abstract PotionEffectType.Category getCategory();
 
-    protected abstract void onStart(LivingEntity entity, int amplifier);
-    protected abstract void onTick(LivingEntity entity, int amplifier);
-    protected abstract void onMobRemoved(LivingEntity entity);
+    protected void onStart(LivingEntity entity, int amplifier) {}
+    protected void onTick(LivingEntity entity, int amplifier) {}
+    protected void onMobRemoved(LivingEntity entity) {}
 
     public void addAttributeModifier(final Attribute attribute, final double amount, final AttributeModifier.Operation operation) {
         NamespacedKey id = new NamespacedKey(

@@ -31,13 +31,4 @@ public class ShrinkEffect extends Effect {
     public PotionEffectType.Category getCategory() {
         return PotionEffectType.Category.NEUTRAL;
     }
-
-    @Override
-    protected void onStart(LivingEntity entity, int amplifier) {}
-
-    @Override
-    protected void onTick(LivingEntity entity, int amplifier) {}
-
-    @Override
-    protected void onMobRemoved(LivingEntity entity) {}
 }

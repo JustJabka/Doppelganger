@@ -29,9 +29,6 @@ public class BleedingEffect extends Effect {
     }
 
     @Override
-    public void onStart(LivingEntity entity, int amplifier) {}
-
-    @Override
     public void onTick(LivingEntity entity, int amplifier) {
         if (entity.getServer().getCurrentTick() % 20 != 0) return;
         if (entity.getHealth() <= 1) return;
@@ -44,7 +41,4 @@ public class BleedingEffect extends Effect {
                 .build()
         );
     }
-
-    @Override
-    public void onMobRemoved(LivingEntity entity) {}
 }

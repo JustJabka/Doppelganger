@@ -96,19 +96,19 @@ public final class EffectManager {
 
         for (EffectInstance effect : activeEffects) {
             getActiveEffectsMap(entity).put(effect.getEffect(), effect);
+            if (entity instanceof Player player) addClientSideEffect(player, effect);
         }
     }
 
      static void writeData(LivingEntity entity) {
         PersistentDataContainer pdc = entity.getPersistentDataContainer();
 
-        EffectInstance.Codec.writeList(pdc, ACTIVE_EFFECTS_KEY, List.copyOf(getActiveEffects(entity)));
+        Map<Effect, EffectInstance> activeEffects = getActiveEffectsMap(entity);
+        EffectInstance.Codec.writeList(pdc, ACTIVE_EFFECTS_KEY, List.copyOf(activeEffects.values()));
     }
 
     // Events
     private static void onEffectAdded(LivingEntity entity, EffectInstance effect) {
-        // TODO: setDirty
-
         effect.getEffect().addAttributeModifiers(entity, effect.getAmplifier());
 
         if (entity instanceof Player player) {
@@ -117,8 +117,6 @@ public final class EffectManager {
     }
 
     private static void onEffectUpdated(LivingEntity entity, EffectInstance effect, boolean refreshAttributes) {
-        // TODO: setDirty
-
         if (refreshAttributes) {
             Effect effectType = effect.getEffect();
 
@@ -132,8 +130,6 @@ public final class EffectManager {
     }
 
     private static void onEffectsRemoved(LivingEntity entity, Collection<EffectInstance> removedEffects) {
-        // TODO: setDirty
-
         for (EffectInstance effect : removedEffects) {
             effect.getEffect().removeAttributeModifiers(entity);
 
@@ -141,16 +137,14 @@ public final class EffectManager {
                 removeClientSideEffect(player, effect);
             }
         }
-
-        // TODO: refresh dirty attributes
     }
 
     static void triggerOnDeathEffects(LivingEntity entity) {
-        for (EffectInstance effect : getActiveEffects(entity)) {
+        for (EffectInstance effect : List.copyOf(getActiveEffects(entity))) {
             effect.onMobRemoved(entity);
         }
 
-        removeAllEffectsNoUpdate(entity);
+        removeAllEffects(entity);
     }
 
     public static boolean addEffect(LivingEntity entity, EffectInstance newEffect) {
@@ -213,6 +207,7 @@ public final class EffectManager {
         Map<Effect, EffectInstance> copy = new HashMap<>(activeEffects);
         removeAllEffectsNoUpdate(entity);
         onEffectsRemoved(entity, copy.values());
+        entity.getPersistentDataContainer().remove(ACTIVE_EFFECTS_KEY);
 
         return true;
     }

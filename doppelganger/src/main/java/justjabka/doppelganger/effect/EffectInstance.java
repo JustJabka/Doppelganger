@@ -104,6 +104,8 @@ public class EffectInstance implements Keyed {
             decreaseDuration();
         }
 
+        // TODO: implement hidden effect aka pain in the ass
+
         this.effect.onTick(entity, this.amplifier);
 
         if (this.isVisible()) {
