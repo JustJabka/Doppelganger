@@ -13,7 +13,6 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 
     compileOnly("com.github.retrooper:packetevents-spigot:2.15.1")
-    implementation("com.jeff-media:MorePersistentDataTypes:2.4.0")
 }
 
 java {
