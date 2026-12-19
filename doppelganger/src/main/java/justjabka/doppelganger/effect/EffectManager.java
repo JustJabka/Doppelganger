@@ -12,6 +12,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -59,6 +60,10 @@ public final class EffectManager {
 
     public static @Nullable EffectInstance getActiveEffect(LivingEntity entity, Effect effect) {
         return getActiveEffectsMap(entity).get(effect);
+    }
+
+    public static boolean hasEffect(LivingEntity entity, Effect effect) {
+        return getActiveEffect(entity, effect) != null;
     }
 
     // Some internal shit😎✨
@@ -139,32 +144,31 @@ public final class EffectManager {
         }
     }
 
-    static void triggerOnDeathEffects(LivingEntity entity) {
+    static void triggerOnDeathEffects(LivingEntity entity, EntityRemoveEvent.Cause cause) {
         for (EffectInstance effect : List.copyOf(getActiveEffects(entity))) {
-            effect.onMobRemoved(entity);
+            effect.onMobRemoved(entity, cause);
         }
 
         removeAllEffects(entity);
     }
 
     public static boolean addEffect(LivingEntity entity, EffectInstance newEffect) {
+        // TODO: implement effect immunity
+
         EffectInstance currentEffect = getActiveEffect(entity, newEffect.getEffect());
 
         boolean changed = false;
         if (currentEffect == null) {
             getActiveEffectsMap(entity).put(newEffect.getEffect(), newEffect);
             onEffectAdded(entity, newEffect);
-
+            newEffect.onEffectAdded(entity);
             changed = true;
-
-            // TODO: implement (maybe just for parity) onAdded trigger
         } else if (currentEffect.update(newEffect)) {
             onEffectUpdated(entity, currentEffect, true);
             changed = true;
         }
 
         newEffect.onEffectStarted(entity);
-
         return changed;
     }
 

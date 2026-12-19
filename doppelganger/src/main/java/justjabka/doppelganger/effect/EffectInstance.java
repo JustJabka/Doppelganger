@@ -6,7 +6,9 @@ import org.bukkit.Keyed;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.NullMarked;
@@ -95,6 +97,10 @@ public class EffectInstance implements Keyed {
         this.effect.onStart(entity, this.amplifier);
     }
 
+    public void onEffectAdded(LivingEntity entity) {
+        this.effect.onAdd(entity, this.amplifier);
+    }
+
     public boolean tick(LivingEntity entity) {
         if (isEnded()) {
             return false;
@@ -115,8 +121,12 @@ public class EffectInstance implements Keyed {
         return true;
     }
 
-    public void onMobRemoved(LivingEntity entity) {
-        this.effect.onMobRemoved(entity);
+    public void onMobRemoved(LivingEntity entity, EntityRemoveEvent.Cause cause) {
+        this.effect.onMobRemoved(entity, this.amplifier, cause);
+    }
+
+    public void onMobHurt(LivingEntity entity, DamageSource source, double damage) {
+        this.effect.onMobHurt(entity, this.amplifier, source, damage);
     }
 
     private void decreaseDuration() {

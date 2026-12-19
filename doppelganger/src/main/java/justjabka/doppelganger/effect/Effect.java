@@ -4,15 +4,19 @@ import justjabka.doppelganger.common.Translatable;
 import org.bukkit.Color;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.potion.PotionEffectType;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 @NullMarked
@@ -30,11 +34,23 @@ public abstract class Effect implements Keyed, Translatable {
         return "effect." + getKey().asString().replace(':', '.');
     }
 
+    public Optional<Sound> getSoundOnAdded() {
+        return Optional.empty();
+    }
+
     public abstract PotionEffectType.Category getCategory();
 
-    protected void onStart(LivingEntity entity, int amplifier) {}
-    protected void onTick(LivingEntity entity, int amplifier) {}
-    protected void onMobRemoved(LivingEntity entity) {}
+    public void onAdd(LivingEntity entity, int amplifier) {
+        getSoundOnAdded().ifPresent(sound -> {
+            if (entity.isSilent()) return;
+            entity.getWorld().playSound(entity, sound, entity.getSoundCategory(), 1f, 1f);
+        });
+    }
+
+    public void onStart(LivingEntity entity, int amplifier) {}
+    public void onTick(LivingEntity entity, int amplifier) {}
+    public void onMobRemoved(LivingEntity entity, int amplifier, EntityRemoveEvent.Cause cause) {}
+    public void onMobHurt(LivingEntity entity, int amplifier, DamageSource source, double damage) {}
 
     public void addAttributeModifier(final Attribute attribute, final double amount, final AttributeModifier.Operation operation) {
         NamespacedKey id = new NamespacedKey(

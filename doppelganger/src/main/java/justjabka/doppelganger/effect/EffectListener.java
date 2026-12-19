@@ -36,21 +36,33 @@ public class EffectListener implements Listener {
         if (!(event.getEntity() instanceof LivingEntity entity)) return;
 
         if (event.getCause() == EntityRemoveEvent.Cause.DEATH || event.getCause() == EntityRemoveEvent.Cause.DISCARD) {
-            EffectManager.triggerOnDeathEffects(entity);
+            EffectManager.triggerOnDeathEffects(entity, event.getCause());
             return;
         }
 
         EffectManager.removeAllEffectsNoUpdate(entity);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
+    public void onEntityDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof LivingEntity entity)) return;
+
+        double damage = event.getFinalDamage();
+        if (damage <= 0) return;
+
+        for (EffectInstance effect : EffectManager.getActiveEffects(entity)) {
+            effect.onMobHurt(entity, event.getDamageSource(), damage);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onPlayerQuit(PlayerQuitEvent event) {
         EffectManager.removeAllEffectsNoUpdate(event.getPlayer());
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onPlayerDeath(PlayerDeathEvent event) {
-        EffectManager.triggerOnDeathEffects(event.getPlayer());
+        EffectManager.triggerOnDeathEffects(event.getPlayer(), EntityRemoveEvent.Cause.DEATH);
     }
 
     @EventHandler(ignoreCancelled = true)
