@@ -36,5 +36,5 @@ public class FreezingEffect extends Effect {
     }
 
     @Override
-    protected void onEnd(LivingEntity entity) {}
+    protected void onMobRemoved(LivingEntity entity) {}
 }

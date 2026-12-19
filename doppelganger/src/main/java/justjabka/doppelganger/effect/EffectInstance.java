@@ -1,10 +1,5 @@
 package justjabka.doppelganger.effect;
 
-import com.github.retrooper.packetevents.manager.player.PlayerManager;
-import com.github.retrooper.packetevents.protocol.potion.PotionType;
-import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRemoveEntityEffect;
 import justjabka.doppelganger.Doppelganger;
 import justjabka.doppelganger.DoppelgangerRegistries;
 import org.bukkit.Keyed;
@@ -12,10 +7,8 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.potion.PotionEffectType;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -98,18 +91,12 @@ public class EffectInstance implements Keyed {
         return this.visible;
     }
 
-    public void start(LivingEntity entity) {
-        if (entity instanceof Player player) {
-            addClientSideEffect(player);
-        }
-
-        this.effect.addAttributeModifiers(entity, this.amplifier);
+    public void onEffectStarted(LivingEntity entity) {
         this.effect.onStart(entity, this.amplifier);
     }
 
     public boolean tick(LivingEntity entity) {
         if (isEnded()) {
-            end(entity);
             return false;
         }
 
@@ -126,20 +113,15 @@ public class EffectInstance implements Keyed {
         return true;
     }
 
-    public void end(LivingEntity entity) {
-        if (entity instanceof Player player) {
-            removeClientSideEffect(player);
-        }
-
-        this.effect.removeAttributeModifiers(entity);
-        this.effect.onEnd(entity);
+    public void onMobRemoved(LivingEntity entity) {
+        this.effect.onMobRemoved(entity);
     }
 
     private void decreaseDuration() {
         this.duration -= 1;
     }
 
-    public boolean update(LivingEntity entity, EffectInstance takeOver) {
+    public boolean update(EffectInstance takeOver) {
         boolean changed = false;
 
         if (!takeOver.effect.equals(this.effect)) {
@@ -161,15 +143,6 @@ public class EffectInstance implements Keyed {
         if (takeOver.visible != this.visible) {
             this.visible = takeOver.visible;
             changed = true;
-        }
-
-        if (changed) {
-            if (entity instanceof Player player) {
-                addClientSideEffect(player);
-            }
-
-            this.effect.removeAttributeModifiers(entity);
-            this.effect.addAttributeModifiers(entity, this.amplifier);
         }
 
         return changed;
@@ -229,39 +202,6 @@ public class EffectInstance implements Keyed {
         double progress = (2.0 * RANDOM.nextDouble() - 1.0) * spread;
 
         return bbWidth * progress;
-    }
-
-
-    private void addClientSideEffect(Player player) {
-        PlayerManager pm = Doppelganger.getPlayerManager();
-
-        WrapperPlayServerEntityEffect packet = new WrapperPlayServerEntityEffect(
-                player.getEntityId(),
-                getRowByCategory(),
-                this.amplifier,
-                this.duration,
-                (byte) 0b11
-        );
-
-        packet.setShowIcon(true);
-        packet.setAmbient(false);
-
-        pm.sendPacket(player, packet);
-    }
-
-    private void removeClientSideEffect(Player player) {
-        PlayerManager pm = Doppelganger.getPlayerManager();
-
-        WrapperPlayServerRemoveEntityEffect removePacket =
-                new WrapperPlayServerRemoveEntityEffect(player.getEntityId(), getRowByCategory());
-        pm.sendPacket(player, removePacket);
-    }
-
-    // Minecraft renders effects in hud in two rows
-    // First row is only for beneficial effects
-    // Seconds is for negative and neutral effects
-    private PotionType getRowByCategory() {
-        return this.effect.getCategory() == PotionEffectType.Category.BENEFICIAL ? PotionTypes.LUCK : PotionTypes.UNLUCK;
     }
 
     public static class Codec {

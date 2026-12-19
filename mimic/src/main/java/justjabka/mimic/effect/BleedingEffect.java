@@ -46,5 +46,5 @@ public class BleedingEffect extends Effect {
     }
 
     @Override
-    public void onEnd(LivingEntity entity) {}
+    public void onMobRemoved(LivingEntity entity) {}
 }

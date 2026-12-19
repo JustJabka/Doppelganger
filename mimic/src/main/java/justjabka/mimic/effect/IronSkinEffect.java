@@ -39,5 +39,5 @@ public class IronSkinEffect extends Effect {
     protected void onTick(LivingEntity entity, int amplifier) {}
 
     @Override
-    protected void onEnd(LivingEntity entity) {}
+    protected void onMobRemoved(LivingEntity entity) {}
 }

@@ -37,12 +37,15 @@ public class EffectListener implements Listener {
 
         if (event.getCause() == EntityRemoveEvent.Cause.DEATH || event.getCause() == EntityRemoveEvent.Cause.DISCARD) {
             EffectManager.triggerOnDeathEffects(entity);
+            return;
         }
+
+        EffectManager.removeAllEffectsNoUpdate(entity);
     }
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        EffectManager.clearEffectsNoUpdate(event.getPlayer());
+        EffectManager.removeAllEffectsNoUpdate(event.getPlayer());
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -60,7 +63,7 @@ public class EffectListener implements Listener {
         List<ConsumeEffect> consumeEffects = consumable.consumeEffects();
         if (!consumeEffects.contains(ConsumeEffect.clearAllStatusEffects())) return;
 
-        EffectManager.clearAllEffects(event.getPlayer());
+        EffectManager.removeAllEffects(event.getPlayer());
     }
 
     // Theoretically can remove someone's other effect if it's Unluck 255 false false false
@@ -85,7 +88,7 @@ public class EffectListener implements Listener {
 
         List<EffectInstance> effects = EffectManager.getPotionContents(item);
 
-        EffectManager.applyEffects(event.getPlayer(), effects);
+        EffectManager.addEffects(event.getPlayer(), effects);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -98,7 +101,7 @@ public class EffectListener implements Listener {
             double intensity = event.getIntensity(target);
 
             for (EffectInstance effect : effects) {
-                EffectManager.applyEffect(target, effect, intensity);
+                EffectManager.addEffect(target, effect, intensity);
             }
         }
     }
@@ -133,7 +136,7 @@ public class EffectListener implements Listener {
         List<EffectInstance> effects = EffectManager.getPotionContents(entity.getPersistentDataContainer());
 
         for (LivingEntity target : event.getAffectedEntities()) {
-            EffectManager.applyEffects(target, effects);
+            EffectManager.addEffects(target, effects);
         }
     }
 
@@ -146,6 +149,6 @@ public class EffectListener implements Listener {
         // NOT IN THE ENTITY PDC. WHY? JUST WHY?
         List<EffectInstance> effects = EffectManager.getPotionContents(arrow.getItemStack());
 
-        EffectManager.applyEffects(target, effects);
+        EffectManager.addEffects(target, effects);
     }
 }

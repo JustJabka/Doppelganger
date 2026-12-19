@@ -188,7 +188,7 @@ public class DEffect {
             if (!(entity instanceof LivingEntity livingEntity)) continue;
             EffectInstance instance = new EffectInstance(effect, duration, amplifier, particles);
 
-            if (!EffectManager.applyEffect(livingEntity, instance)) continue;
+            if (!EffectManager.addEffect(livingEntity, instance)) continue;
             successCount++;
         }
 
@@ -213,7 +213,7 @@ public class DEffect {
         for (Entity entity : entities) {
             if (!(entity instanceof LivingEntity livingEntity)) continue;
 
-            if (!EffectManager.clearAllEffects(livingEntity)) continue;
+            if (!EffectManager.removeAllEffects(livingEntity)) continue;
             successCount++;
         }
 
@@ -236,7 +236,7 @@ public class DEffect {
         for (Entity entity : entities) {
             if (!(entity instanceof LivingEntity livingEntity)) continue;
 
-            if (!EffectManager.clearEffect(livingEntity, effect)) continue;
+            if (!EffectManager.removeEffect(livingEntity, effect)) continue;
             successCount++;
         }
 
