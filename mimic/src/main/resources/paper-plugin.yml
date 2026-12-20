@@ -2,7 +2,7 @@ name: Mimic
 version: '${version}'
 
 main: justjabka.mimic.Mimic
-api-version: '26.3'
+api-version: '26.4.1'
 load: POSTWORLD
 
 dependencies:

@@ -234,7 +234,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
         if (RANDOM.nextInt(bound * ambientFactor) != 0) return;
 
         entity.getWorld().spawnParticle(
-                Particle.ENTITY_EFFECT,
+                Particle.ENTITY_EFFECT, // TODO: add support for particles other than ENTITY_EFFECT
                 getParticleLocation(entity),
                 1,
                 0,

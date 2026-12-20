@@ -8,7 +8,7 @@ plugins {
 
 // Start server only with Core (Doppelganger)
 tasks.named<RunServer>("runServer").configure {
-    minecraftVersion("26.3")
+    minecraftVersion("26.4.1")
 
     jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
 
@@ -20,7 +20,7 @@ tasks.register<RunServer>("runServerTest") {
     group = "Run Paper"
     description = "Run a Paper server with the Doppelganger core and Mimic showcase plugins."
 
-    minecraftVersion("26.3")
+    minecraftVersion("26.4.1")
 
     jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
 

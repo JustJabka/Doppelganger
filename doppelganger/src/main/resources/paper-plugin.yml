@@ -3,7 +3,7 @@ version: '${version}'
 
 main: justjabka.doppelganger.Doppelganger
 bootstrapper: justjabka.doppelganger.DoppelgangerBootstrap
-api-version: '26.3'
+api-version: '26.4.1'
 load: POSTWORLD
 
 authors: [ JustJabka ]
