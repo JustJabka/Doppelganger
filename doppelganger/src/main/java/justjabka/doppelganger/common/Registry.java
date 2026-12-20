@@ -8,7 +8,7 @@ import java.util.Set;
 
 public interface Registry<T> {
 
-    void register(NamespacedKey key, T value);
+    T register(NamespacedKey key, T value);
 
     @Nullable T get(NamespacedKey key);
     T getOrThrow(NamespacedKey key);

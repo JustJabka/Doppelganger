@@ -12,12 +12,14 @@ public abstract class BaseRegistry<T> implements Registry<T> {
     protected final Map<NamespacedKey, T> storage = new ConcurrentHashMap<>();
 
     @Override
-    public void register(NamespacedKey key, T value) {
+    public T register(NamespacedKey key, T value) {
         if (storage.containsKey(key)) {
             Doppelganger.LOGGER.warn("Value with {} is already registered", key);
         }
 
         storage.put(key, value);
+
+        return value;
     }
 
     @Override
