@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
+// TODO: move from getters to private fields for consistency
 @NullMarked
 public abstract class Effect implements Keyed, Translatable {
     private final Map<Attribute, AttributeTemplate> attributeModifiers = new HashMap<>();
