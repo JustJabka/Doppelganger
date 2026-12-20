@@ -13,7 +13,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.potion.PotionEffectType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -65,7 +64,7 @@ public class ActiveEffects {
     }
 
     // API
-    public @Nullable EffectInstance getActiveEffect(Effect effect) {
+    public @Nullable EffectInstance getActiveEffect(final Effect effect) {
         return this.activeEffects.get(effect);
     }
 
@@ -73,11 +72,11 @@ public class ActiveEffects {
         return this.activeEffects.values();
     }
 
-    public boolean hasEffect(Effect effect) {
+    public boolean hasEffect(final Effect effect) {
         return getActiveEffect(effect) != null;
     }
 
-    public boolean addEffect(EffectInstance newEffect) {
+    public boolean addEffect(final EffectInstance newEffect) {
         // TODO: implement effect immunity
 
         EffectInstance currentEffect = getActiveEffect(newEffect.getEffect());
@@ -97,20 +96,20 @@ public class ActiveEffects {
         return changed;
     }
 
-    public void addEffects(List<EffectInstance> effects) {
+    public void addEffects(final List<EffectInstance> effects) {
         for (EffectInstance effect : effects) {
             addEffect(effect);
         }
     }
 
-    public boolean addEffect(EffectInstance newEffect, double intensity) {
+    public boolean addEffect(final EffectInstance newEffect, final double intensity) {
         final int duration = newEffect.isFinite()
-                ? (int) (newEffect.getDuration() * intensity)
+                ? Math.max((int) (newEffect.getDuration() * intensity), 1)
                 : newEffect.getDuration();
         return addEffect(newEffect.withDuration(duration));
     }
 
-    public boolean removeEffect(Effect effect) {
+    public boolean removeEffect(final Effect effect) {
         EffectInstance effectInstance = removeEffectNoUpdate(effect);
 
         if (effectInstance != null) {
@@ -121,7 +120,7 @@ public class ActiveEffects {
         return false;
     }
 
-    public @Nullable EffectInstance removeEffectNoUpdate(Effect effect) {
+    public @Nullable EffectInstance removeEffectNoUpdate(final Effect effect) {
         return this.activeEffects.remove(effect);
     }
 
@@ -162,14 +161,14 @@ public class ActiveEffects {
         } catch (ConcurrentModificationException _) {}
     }
 
-    private void onEffectAdded(EffectInstance effect) {
+    private void onEffectAdded(final EffectInstance effect) {
         effect.getEffect().addAttributeModifiers(entity(), effect.getAmplifier());
         showEffectIconPacket(effect);
     }
 
-    private void onEffectUpdated(EffectInstance effect, boolean refreshAttributes) {
+    private void onEffectUpdated(final EffectInstance effect, final boolean refreshAttributes) {
         if (refreshAttributes) {
-            Effect effectType = effect.getEffect();
+            final Effect effectType = effect.getEffect();
 
             effectType.removeAttributeModifiers(entity());
             effectType.addAttributeModifiers(entity(), effect.getAmplifier());
@@ -178,7 +177,7 @@ public class ActiveEffects {
         showEffectIconPacket(effect);
     }
 
-    private void onEffectsRemoved(Collection<EffectInstance> removedEffects) {
+    private void onEffectsRemoved(final Collection<EffectInstance> removedEffects) {
         for (EffectInstance effect : removedEffects) {
             effect.getEffect().removeAttributeModifiers(entity());
 
@@ -186,7 +185,7 @@ public class ActiveEffects {
         }
     }
 
-    protected void triggerOnDeathEffects(EntityRemoveEvent.Cause cause) {
+    protected void triggerOnDeathEffects(final EntityRemoveEvent.Cause cause) {
         for (EffectInstance effect : List.copyOf(getActiveEffects())) {
             effect.onMobRemoved(entity(), cause);
         }
@@ -196,7 +195,7 @@ public class ActiveEffects {
 
     // Icon Display
     // TODO: somehow trick vanilla client to display more than 2 icons of luck and unluck (shaders crutches go brrrr)
-    private void showEffectIconPacket(EffectInstance effect) {
+    private void showEffectIconPacket(final EffectInstance effect) {
         if (!(entity() instanceof Player player)) return;
 
         PlayerManager pm = Doppelganger.getPlayerManager();
@@ -215,7 +214,7 @@ public class ActiveEffects {
         pm.sendPacket(player, packet);
     }
 
-    private void hideEffectIconPacket(EffectInstance effect) {
+    private void hideEffectIconPacket(final EffectInstance effect) {
         if (!(entity() instanceof Player player)) return;
 
         PlayerManager pm = Doppelganger.getPlayerManager();
@@ -228,7 +227,7 @@ public class ActiveEffects {
     // Minecraft renders effects in hud in two rows
     // First row is only for beneficial effects
     // Seconds is for negative and neutral effects
-    private PotionType getEffectRowByCategory(Effect effect) {
-        return effect.getCategory() == PotionEffectType.Category.BENEFICIAL ? PotionTypes.LUCK : PotionTypes.UNLUCK;
+    private PotionType getEffectRowByCategory(final Effect effect) {
+        return effect.isBeneficial() ? PotionTypes.LUCK : PotionTypes.UNLUCK;
     }
 }

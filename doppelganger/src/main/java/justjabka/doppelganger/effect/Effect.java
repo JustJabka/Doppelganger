@@ -40,17 +40,21 @@ public abstract class Effect implements Keyed, Translatable {
 
     public abstract PotionEffectType.Category getCategory();
 
-    public void onAdd(LivingEntity entity, int amplifier) {
+    public void onAdd(final LivingEntity entity, final int amplifier) {
         getSoundOnAdded().ifPresent(sound -> {
             if (entity.isSilent()) return;
             entity.getWorld().playSound(entity, sound, entity.getSoundCategory(), 1f, 1f);
         });
     }
 
-    public void onStart(LivingEntity entity, int amplifier) {}
-    public void onTick(LivingEntity entity, int amplifier) {}
-    public void onMobRemoved(LivingEntity entity, int amplifier, EntityRemoveEvent.Cause cause) {}
-    public void onMobHurt(LivingEntity entity, int amplifier, DamageSource source, double damage) {}
+    public void onStart(final LivingEntity entity, final int amplifier) {}
+    public void onTick(final LivingEntity entity, final int amplifier) {}
+    public void onMobRemoved(final LivingEntity entity, final int amplifier, final EntityRemoveEvent.Cause cause) {}
+    public void onMobHurt(final LivingEntity entity, final int amplifier, final DamageSource source, final double damage) {}
+
+    public boolean isBeneficial() {
+        return this.getCategory() == PotionEffectType.Category.BENEFICIAL;
+    }
 
     public void addAttributeModifier(final Attribute attribute, final double amount, final AttributeModifier.Operation operation) {
         NamespacedKey id = new NamespacedKey(
@@ -60,7 +64,7 @@ public abstract class Effect implements Keyed, Translatable {
         this.attributeModifiers.put(attribute, new AttributeTemplate(id, amount, operation));
     }
 
-    public void addAttributeModifiers(LivingEntity entity, final int amplifier) {
+    public void addAttributeModifiers(final LivingEntity entity, final int amplifier) {
         for (var entry : this.attributeModifiers.entrySet()) {
             AttributeInstance instance = entity.getAttribute(entry.getKey());
             if (instance == null) continue;
@@ -71,7 +75,7 @@ public abstract class Effect implements Keyed, Translatable {
     }
 
 
-    public void removeAttributeModifiers(LivingEntity entity) {
+    public void removeAttributeModifiers(final LivingEntity entity) {
         for (var entry : this.attributeModifiers.entrySet()) {
             AttributeInstance instance = entity.getAttribute(entry.getKey());
             if (instance == null) continue;

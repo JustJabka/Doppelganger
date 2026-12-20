@@ -21,53 +21,53 @@ public final class EffectManager {
     private static final Map<UUID, ActiveEffects> ACTIVE_EFFECTS = new HashMap<>();
 
     // Active Effects
-    private static ActiveEffects getActiveEffectsObject(LivingEntity entity) {
+    private static ActiveEffects getActiveEffectsObject(final LivingEntity entity) {
         return ACTIVE_EFFECTS.computeIfAbsent(entity.getUniqueId(), _ -> new ActiveEffects(entity.getUniqueId()));
     }
 
     // Wrapper around ActiveEffects object because static maps are worse than Hitler
-    public static @Nullable EffectInstance getActiveEffect(LivingEntity entity, Effect effect) {
+    public static @Nullable EffectInstance getActiveEffect(final LivingEntity entity, final Effect effect) {
         return getActiveEffectsObject(entity).getActiveEffect(effect);
     }
 
-    public static Collection<EffectInstance> getActiveEffects(LivingEntity entity) {
+    public static Collection<EffectInstance> getActiveEffects(final LivingEntity entity) {
         return getActiveEffectsObject(entity).getActiveEffects();
     }
 
-    public static boolean hasEffect(LivingEntity entity, Effect effect) {
+    public static boolean hasEffect(final LivingEntity entity, final Effect effect) {
         return getActiveEffectsObject(entity).hasEffect(effect);
     }
 
-    public static boolean addEffect(LivingEntity entity, EffectInstance newEffect) {
+    public static boolean addEffect(final LivingEntity entity, final EffectInstance newEffect) {
         return getActiveEffectsObject(entity).addEffect(newEffect);
     }
 
-    public static void addEffects(LivingEntity entity, List<EffectInstance> effects) {
+    public static void addEffects(final LivingEntity entity, final List<EffectInstance> effects) {
         getActiveEffectsObject(entity).addEffects(effects);
     }
 
-    public static boolean addEffect(LivingEntity entity, EffectInstance newEffect, double intensity) {
+    public static boolean addEffect(final LivingEntity entity, final EffectInstance newEffect, final double intensity) {
         return getActiveEffectsObject(entity).addEffect(newEffect, intensity);
     }
 
-    public static boolean removeEffect(LivingEntity entity, Effect effect) {
+    public static boolean removeEffect(final LivingEntity entity, final Effect effect) {
         return getActiveEffectsObject(entity).removeEffect(effect);
     }
 
-    public static @Nullable EffectInstance removeEffectNoUpdate(LivingEntity entity, Effect effect) {
+    public static @Nullable EffectInstance removeEffectNoUpdate(final LivingEntity entity, final Effect effect) {
         return getActiveEffectsObject(entity).removeEffectNoUpdate(effect);
     }
 
-    public static boolean removeAllEffects(LivingEntity entity) {
+    public static boolean removeAllEffects(final LivingEntity entity) {
         return getActiveEffectsObject(entity).removeAllEffects();
     }
 
-    public static void removeAllEffectsNoUpdate(LivingEntity entity) {
+    public static void removeAllEffectsNoUpdate(final LivingEntity entity) {
         getActiveEffectsObject(entity).removeAllEffectsNoUpdate();
     }
 
     // Internal API
-    static void readData(LivingEntity entity) {
+    static void readData(final LivingEntity entity) {
         getActiveEffectsObject(entity).readData();
     }
 
@@ -85,7 +85,7 @@ public final class EffectManager {
         }
     }
 
-    static void triggerOnDeathEffects(LivingEntity entity, EntityRemoveEvent.Cause cause) {
+    static void triggerOnDeathEffects(final LivingEntity entity, final EntityRemoveEvent.Cause cause) {
         getActiveEffectsObject(entity).triggerOnDeathEffects(cause);
     }
 

@@ -29,7 +29,7 @@ public class BleedingEffect extends Effect {
     }
 
     @Override
-    public void onTick(LivingEntity entity, int amplifier) {
+    public void onTick(final LivingEntity entity, final int amplifier) {
         if (entity.getServer().getCurrentTick() % 20 != 0) return;
         if (entity.getHealth() <= 1) return;
 

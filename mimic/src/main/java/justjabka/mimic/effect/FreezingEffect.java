@@ -27,7 +27,7 @@ public class FreezingEffect extends Effect {
     }
 
     @Override
-    public void onTick(LivingEntity entity, int amplifier) {
+    public void onTick(final LivingEntity entity, final int amplifier) {
         final int amount = 3 + amplifier;
         entity.setFreezeTicks(entity.getFreezeTicks() + amount);
     }

@@ -1,5 +1,6 @@
 package justjabka.doppelganger.effect;
 
+import com.google.common.collect.ComparisonChain;
 import justjabka.doppelganger.Doppelganger;
 import justjabka.doppelganger.DoppelgangerRegistries;
 import org.bukkit.Keyed;
@@ -19,7 +20,7 @@ import java.util.List;
 import java.util.Random;
 
 @NullMarked
-public class EffectInstance implements Keyed {
+public class EffectInstance implements Keyed, Comparable<EffectInstance> {
 
     public static final int AMBIENT_ALPHA = (int) Math.floor(38.25F);
     public static final int INFINITE_DURATION = -1;
@@ -67,28 +68,37 @@ public class EffectInstance implements Keyed {
         this.showIcon = showIcon;
     }
 
-    public EffectInstance withEffect(Effect effect) {
+    public EffectInstance withEffect(final Effect effect) {
         return new EffectInstance(effect, this.duration, this.amplifier, this.ambient, this.visible, this.showIcon);
     }
 
-    public EffectInstance withAmplifier(int amplifier) {
+    public EffectInstance withAmplifier(final int amplifier) {
         return new EffectInstance(this.effect, this.duration, amplifier, this.ambient, this.visible, this.showIcon);
     }
 
-    public EffectInstance withDuration(int duration) {
+    public EffectInstance withDuration(final int duration) {
         return new EffectInstance(this.effect, duration, this.amplifier, this.ambient, this.visible, this.showIcon);
     }
 
-    public EffectInstance withAmbient(boolean ambient) {
+    public EffectInstance withAmbient(final boolean ambient) {
         return new EffectInstance(this.effect, this.duration, this.amplifier, ambient, this.visible, this.showIcon);
     }
 
-    public EffectInstance withVisibility(boolean visible) {
+    public EffectInstance withVisibility(final boolean visible) {
         return new EffectInstance(this.effect, this.duration, this.amplifier, this.ambient, visible, this.showIcon);
     }
 
-    public EffectInstance withIcon(boolean showIcon) {
+    public EffectInstance withIcon(final boolean showIcon) {
         return new EffectInstance(this.effect, this.duration, this.amplifier, this.ambient, this.visible, showIcon);
+    }
+
+    public EffectInstance(final EffectInstance copy) {
+        this.effect = copy.effect;
+        this.duration = copy.duration;
+        this.amplifier = copy.amplifier;
+        this.ambient = copy.ambient;
+        this.visible = copy.visible;
+        this.showIcon = copy.showIcon;
     }
 
     @Override
@@ -120,15 +130,15 @@ public class EffectInstance implements Keyed {
         return this.showIcon;
     }
 
-    public void onEffectStarted(LivingEntity entity) {
+    public void onEffectStarted(final LivingEntity entity) {
         this.effect.onStart(entity, this.amplifier);
     }
 
-    public void onEffectAdded(LivingEntity entity) {
+    public void onEffectAdded(final LivingEntity entity) {
         this.effect.onAdd(entity, this.amplifier);
     }
 
-    public boolean tick(LivingEntity entity) {
+    public boolean tick(final LivingEntity entity) {
         if (isEnded()) {
             return false;
         }
@@ -148,11 +158,11 @@ public class EffectInstance implements Keyed {
         return !isEnded();
     }
 
-    public void onMobRemoved(LivingEntity entity, EntityRemoveEvent.Cause cause) {
+    public void onMobRemoved(final LivingEntity entity, final EntityRemoveEvent.Cause cause) {
         this.effect.onMobRemoved(entity, this.amplifier, cause);
     }
 
-    public void onMobHurt(LivingEntity entity, DamageSource source, double damage) {
+    public void onMobHurt(final LivingEntity entity, final DamageSource source, final double damage) {
         this.effect.onMobHurt(entity, this.amplifier, source, damage);
     }
 
@@ -160,7 +170,7 @@ public class EffectInstance implements Keyed {
         this.duration -= 1;
     }
 
-    public boolean update(EffectInstance takeOver) {
+    public boolean update(final EffectInstance takeOver) {
         boolean changed = false;
 
         if (!takeOver.effect.equals(this.effect)) {
@@ -217,7 +227,7 @@ public class EffectInstance implements Keyed {
         return !isInfinite();
     }
 
-    private void showParticles(LivingEntity entity) {
+    private void showParticles(final LivingEntity entity) {
         int bound = entity.isInvisible() ? 15 : 4;
         int ambientFactor = this.ambient ? 5 : 1;
 
@@ -234,7 +244,7 @@ public class EffectInstance implements Keyed {
         );
     }
 
-    private Location getParticleLocation(LivingEntity entity) {
+    private Location getParticleLocation(final LivingEntity entity) {
         Location location = entity.getLocation();
 
         double bbWidth = entity.getBoundingBox().getWidthX();
@@ -247,11 +257,51 @@ public class EffectInstance implements Keyed {
         return new Location(entity.getWorld(), x, y, z);
     }
 
-    private static double getParticleSpread(double bbWidth) {
+    private static double getParticleSpread(final double bbWidth) {
         double spread = 0.5;
         double progress = (2.0 * RANDOM.nextDouble() - 1.0) * spread;
 
         return bbWidth * progress;
+    }
+
+    @Override
+    public int hashCode() {
+        int result = this.effect.hashCode();
+        result = 31 * result + this.duration;
+        result = 31 * result + this.amplifier;
+        result = 31 * result + (this.ambient ? 1 : 0);
+        result = 31 * result + (this.visible ? 1 : 0);
+        return 31 * result + (this.showIcon ? 1 : 0);
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        if (this == o) {
+            return true;
+        } else {
+            return o instanceof EffectInstance that && this.duration == that.duration
+                    && this.amplifier == that.amplifier
+                    && this.ambient == that.ambient
+                    && this.visible == that.visible
+                    && this.showIcon == that.showIcon
+                    && this.effect.equals(that.effect);
+        }
+    }
+
+    @Override
+    public int compareTo(final EffectInstance o) {
+        int updateCutOff = 32147;
+        return (this.getDuration() <= updateCutOff || o.getDuration() <= updateCutOff) && (!this.isAmbient() || !o.isAmbient())
+                ? ComparisonChain.start()
+                .compareFalseFirst(this.isAmbient(), o.isAmbient())
+                .compareFalseFirst(this.isInfinite(), o.isInfinite())
+                .compare(this.getDuration(), o.getDuration())
+                .compare(this.getEffect().getColor().asARGB(), o.getEffect().getColor().asARGB())
+                .result()
+                : ComparisonChain.start()
+                .compareFalseFirst(this.isAmbient(), o.isAmbient())
+                .compare(this.getEffect().getColor().asARGB(), o.getEffect().getColor().asARGB())
+                .result();
     }
 
     public static class Codec {
