@@ -5,9 +5,7 @@ import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.translation.Translatable;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
-import org.jspecify.annotations.NullMarked;
 
-@NullMarked
 public class Attribute implements Keyed, Translatable {
     private final double defaultValue;
     private final NamespacedKey key;
