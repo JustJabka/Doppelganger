@@ -3,6 +3,7 @@ package justjabka.doppelganger.effect;
 import com.google.common.collect.ComparisonChain;
 import justjabka.doppelganger.Doppelganger;
 import justjabka.doppelganger.DoppelgangerRegistries;
+import justjabka.doppelganger.common.SerializationCodec;
 import org.bukkit.Keyed;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -21,6 +22,8 @@ import java.util.Random;
 
 @NullMarked
 public class EffectInstance implements Keyed, Comparable<EffectInstance> {
+
+    public static final Codec CODEC = new Codec();
 
     public static final int AMBIENT_ALPHA = (int) Math.floor(38.25F);
     public static final int INFINITE_DURATION = -1;
@@ -304,7 +307,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
                 .result();
     }
 
-    public static class Codec {
+    public static class Codec implements SerializationCodec<EffectInstance> {
 
         public static final NamespacedKey ID_KEY = Doppelganger.key("id");
 
@@ -314,7 +317,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
         public static final NamespacedKey SHOW_PARTICLES_KEY = Doppelganger.key("show_particles");
         public static final NamespacedKey SHOW_ICON_KEY = Doppelganger.key("show_icon");
 
-        public static @Nullable EffectInstance read(PersistentDataContainer pdc) {
+        public @Nullable EffectInstance read(PersistentDataContainer pdc) {
             if (pdc.isEmpty()) return null;
 
             final Effect effect = getEffect(pdc);
@@ -329,7 +332,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
             return new EffectInstance(effect, duration, amplifier, ambient, visibility, showIcon);
         }
 
-        public static void write(PersistentDataContainer pdc, EffectInstance effect) {
+        public void write(PersistentDataContainer pdc, EffectInstance effect) {
             pdc.set(ID_KEY, PersistentDataType.STRING, effect.getKey().asString());
             pdc.set(DURATION_KEY, PersistentDataType.INTEGER, effect.getDuration());
             pdc.set(AMPLIFIER_KEY, PersistentDataType.INTEGER, effect.getAmplifier());
@@ -338,7 +341,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
             pdc.set(SHOW_ICON_KEY, PersistentDataType.BOOLEAN, effect.showIcon());
         }
 
-        public static List<EffectInstance> readList(List<PersistentDataContainer> pdc) {
+        public List<EffectInstance> readList(List<PersistentDataContainer> pdc) {
             if (pdc.isEmpty()) return new ArrayList<>();
 
             List<EffectInstance> list = new ArrayList<>();
@@ -354,7 +357,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
             return List.copyOf(list);
         }
 
-        public static void writeList(PersistentDataContainer pdc, NamespacedKey key, List<EffectInstance> effects) {
+        public void writeList(PersistentDataContainer pdc, NamespacedKey key, List<EffectInstance> effects) {
             List<PersistentDataContainer> list = new ArrayList<>();
 
             for (EffectInstance effect : effects) {
@@ -366,7 +369,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
             pdc.set(key, PersistentDataType.LIST.dataContainers(), list);
         }
 
-        private static @Nullable Effect getEffect(PersistentDataContainer pdc) {
+        private @Nullable Effect getEffect(PersistentDataContainer pdc) {
             String effectStr = pdc.get(ID_KEY, PersistentDataType.STRING);
             if (effectStr == null) return null;
 

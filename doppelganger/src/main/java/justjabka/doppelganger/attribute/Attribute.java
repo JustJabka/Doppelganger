@@ -11,7 +11,7 @@ public class Attribute implements Keyed, Translatable {
     private final NamespacedKey key;
     private org.bukkit.attribute.Attribute.Sentiment sentiment = org.bukkit.attribute.Attribute.Sentiment.POSITIVE;
 
-    protected Attribute(final NamespacedKey key, final double defaultValue) {
+    public Attribute(final NamespacedKey key, final double defaultValue) {
         this.defaultValue = defaultValue;
         this.key = key;
     }
@@ -46,6 +46,4 @@ public class Attribute implements Keyed, Translatable {
             case org.bukkit.attribute.Attribute.Sentiment.NEGATIVE -> valueIncrease ? Style.style(NamedTextColor.RED) : Style.style(NamedTextColor.BLUE);
         };
     }
-
-    // TODO: Codec
 }

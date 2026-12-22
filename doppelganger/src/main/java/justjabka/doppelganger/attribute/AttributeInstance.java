@@ -4,17 +4,22 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableSet;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import justjabka.doppelganger.Doppelganger;
+import justjabka.doppelganger.DoppelgangerRegistries;
+import justjabka.doppelganger.common.SerializationCodec;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
 
 public class AttributeInstance {
+
+    public static final Codec CODEC = new Codec();
+
     private final Attribute attribute;
     private final Map<AttributeModifier.Operation, Map<NamespacedKey, AttributeModifier>> modifiersByOperation = new EnumMap<>(AttributeModifier.Operation.class);
     private final Map<NamespacedKey, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
@@ -164,5 +169,49 @@ public class AttributeInstance {
         return ((Map)this.modifiersByOperation.getOrDefault(operation, Map.of())).values();
     }
 
-    // TODO: Codec
+    public static class Codec implements SerializationCodec<AttributeInstance> {
+
+        public static final NamespacedKey ID_KEY = Doppelganger.key("id");
+        public static final NamespacedKey BASE_KEY = Doppelganger.key("base");
+        public static final NamespacedKey MODIFIERS_KEY = Doppelganger.key("modifiers");
+
+
+        @Override
+        public @Nullable AttributeInstance read(PersistentDataContainer pdc) {
+            if (pdc.isEmpty()) return null;
+
+            Attribute attribute = getAttribute(pdc);
+            if (attribute == null) return null;
+
+            final double base = pdc.getOrDefault(BASE_KEY, PersistentDataType.DOUBLE, attribute.getDefaultValue());
+
+
+            return null;
+        }
+
+        @Override
+        public void write(PersistentDataContainer pdc, AttributeInstance instance) {
+
+        }
+
+        @Override
+        public List<AttributeInstance> readList(List<PersistentDataContainer> pdc) {
+            return List.of();
+        }
+
+        @Override
+        public void writeList(PersistentDataContainer pdc, NamespacedKey key, List<AttributeInstance> instances) {
+
+        }
+
+        private @Nullable Attribute getAttribute(PersistentDataContainer pdc) {
+            String attributeStr = pdc.get(ID_KEY, PersistentDataType.STRING);
+            if (attributeStr == null) return null;
+
+            NamespacedKey attributeKey = NamespacedKey.fromString(attributeStr);
+            if (attributeKey == null) return null;
+
+            return DoppelgangerRegistries.ATTRIBUTES.get(attributeKey);
+        }
+    }
 }

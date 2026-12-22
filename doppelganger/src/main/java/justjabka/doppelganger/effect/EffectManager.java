@@ -106,6 +106,6 @@ public final class EffectManager {
     public static List<EffectInstance> getPotionContents(PersistentDataContainerView pdc) {
         List<PersistentDataContainer> container = getPotionContentsContainer(pdc);
 
-        return EffectInstance.Codec.readList(container);
+        return EffectInstance.CODEC.readList(container);
     }
 }

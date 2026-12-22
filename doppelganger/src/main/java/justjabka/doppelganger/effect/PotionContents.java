@@ -1,6 +1,7 @@
 package justjabka.doppelganger.effect;
 
 import justjabka.doppelganger.Doppelganger;
+import justjabka.doppelganger.attribute.Operation;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -104,7 +105,7 @@ public record PotionContents(List<EffectInstance> effects, Optional<String> cust
         final String translateKey = positive ? "attribute.modifier.plus." : "attribute.modifier.take.";
 
         lines.add(
-                Component.translatable(translateKey + operationId(entry.getValue().getOperation()))
+                Component.translatable(translateKey + Operation.nativeId(entry.getValue().getOperation()))
                         .arguments(
                                 Component.text(ATTRIBUTE_MODIFIER_FORMAT.format(displayAmount)),
                                 Component.translatable(entry.getKey().translationKey())
@@ -150,13 +151,5 @@ public record PotionContents(List<EffectInstance> effects, Optional<String> cust
         int hours = minutes / 60;
         minutes %= 60;
         return hours > 0 ? String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds) : String.format(Locale.ROOT, "%02d:%02d", minutes, seconds);
-    }
-
-    private static int operationId(final AttributeModifier.Operation operation) {
-        return switch (operation) {
-            case ADD_NUMBER -> 0; // vanilla: ADD_VALUE
-            case ADD_SCALAR -> 1; // vanilla: ADD_MULTIPLIED_BASE
-            case MULTIPLY_SCALAR_1 -> 2; // vanilla: ADD_MULTIPLIED_TOTAL
-        };
     }
 }

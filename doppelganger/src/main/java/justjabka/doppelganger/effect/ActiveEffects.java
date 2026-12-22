@@ -41,7 +41,7 @@ public class ActiveEffects {
     protected void readData() {
         PersistentDataContainer pdc = entity().getPersistentDataContainer();
 
-        List<EffectInstance> activeEffects = EffectInstance.Codec.readList(
+        List<EffectInstance> activeEffects = EffectInstance.CODEC.readList(
                 pdc.getOrDefault(ACTIVE_EFFECTS_KEY, PersistentDataType.LIST.dataContainers(), List.of())
         );
         removeAllEffectsNoUpdate();
@@ -60,7 +60,7 @@ public class ActiveEffects {
             return;
         }
 
-        EffectInstance.Codec.writeList(pdc, ACTIVE_EFFECTS_KEY, List.copyOf(this.getActiveEffects()));
+        EffectInstance.CODEC.writeList(pdc, ACTIVE_EFFECTS_KEY, List.copyOf(this.getActiveEffects()));
     }
 
     // API
