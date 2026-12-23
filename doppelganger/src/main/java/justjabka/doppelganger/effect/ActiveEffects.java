@@ -8,6 +8,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRe
 import justjabka.doppelganger.Doppelganger;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRemoveEvent;
@@ -30,7 +31,13 @@ public class ActiveEffects {
     }
 
     private LivingEntity entity() {
-        return (LivingEntity) Bukkit.getEntity(this.uuid);
+        Entity entity = Bukkit.getEntity(this.uuid);
+
+        if (entity == null) {
+            throw new RuntimeException("Invalid Entity or UUID");
+        }
+
+        return (LivingEntity) entity;
     }
 
     // Data Storage

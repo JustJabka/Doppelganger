@@ -13,14 +13,12 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-@NullMarked
 public class EffectInstance implements Keyed, Comparable<EffectInstance> {
 
     public static final Codec CODEC = new Codec();

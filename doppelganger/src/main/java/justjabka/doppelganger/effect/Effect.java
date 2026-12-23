@@ -12,7 +12,6 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.potion.PotionEffectType;
-import org.jspecify.annotations.NullMarked;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,7 +19,6 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 
 // TODO: move from getters to private fields for consistency
-@NullMarked
 public abstract class Effect implements Keyed, Translatable {
     private final Map<Attribute, AttributeTemplate> attributeModifiers = new HashMap<>();
 
