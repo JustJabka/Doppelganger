@@ -7,6 +7,8 @@ import justjabka.mimic.effect.*;
 public class MimicEffects {
 
     public static void initialize() {
+        Mimic.LOGGER.info("Initializing Effects");
+
         registerEffect(new BleedingEffect());
         registerEffect(new IronSkinEffect());
         registerEffect(new FreezingEffect());

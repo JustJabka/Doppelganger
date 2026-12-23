@@ -14,7 +14,9 @@ public class MimicAttributes {
             "damage_resistance", 0, 0, 1
     );
 
-    public static void initialize() {}
+    public static void initialize() {
+        Mimic.LOGGER.info("Initializing Attributes");
+    }
 
     private static Attribute register(final String name, final double defaultValue, final double minValue, final double maxValue) {
         NamespacedKey key = Mimic.key(name);
