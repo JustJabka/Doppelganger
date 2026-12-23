@@ -315,6 +315,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
         public static final NamespacedKey SHOW_PARTICLES_KEY = Doppelganger.key("show_particles");
         public static final NamespacedKey SHOW_ICON_KEY = Doppelganger.key("show_icon");
 
+        @Override
         public @Nullable EffectInstance read(PersistentDataContainer pdc) {
             if (pdc.isEmpty()) return null;
 
@@ -330,6 +331,7 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
             return new EffectInstance(effect, duration, amplifier, ambient, visibility, showIcon);
         }
 
+        @Override
         public void write(PersistentDataContainer pdc, EffectInstance effect) {
             pdc.set(ID_KEY, PersistentDataType.STRING, effect.getKey().asString());
             pdc.set(DURATION_KEY, PersistentDataType.INTEGER, effect.getDuration());
@@ -337,34 +339,6 @@ public class EffectInstance implements Keyed, Comparable<EffectInstance> {
             pdc.set(AMBIENT_KEY, PersistentDataType.BOOLEAN, effect.isAmbient());
             pdc.set(SHOW_PARTICLES_KEY, PersistentDataType.BOOLEAN, effect.isVisible());
             pdc.set(SHOW_ICON_KEY, PersistentDataType.BOOLEAN, effect.showIcon());
-        }
-
-        public List<EffectInstance> readList(List<PersistentDataContainer> pdc) {
-            if (pdc.isEmpty()) return new ArrayList<>();
-
-            List<EffectInstance> list = new ArrayList<>();
-            for (PersistentDataContainer container : pdc) {
-                if (container.isEmpty()) continue;
-
-                EffectInstance instance = read(container);
-                if (instance == null) continue;
-
-                list.add(instance);
-            }
-
-            return List.copyOf(list);
-        }
-
-        public void writeList(PersistentDataContainer pdc, NamespacedKey key, List<EffectInstance> effects) {
-            List<PersistentDataContainer> list = new ArrayList<>();
-
-            for (EffectInstance effect : effects) {
-                PersistentDataContainer container = pdc.getAdapterContext().newPersistentDataContainer();
-                write(container, effect);
-                list.add(container);
-            }
-
-            pdc.set(key, PersistentDataType.LIST.dataContainers(), list);
         }
 
         private @Nullable Effect getEffect(PersistentDataContainer pdc) {

@@ -17,9 +17,6 @@ import java.util.*;
 import java.util.function.Consumer;
 
 public class AttributeInstance {
-
-    public static final Codec CODEC = new Codec();
-
     private final Attribute attribute;
     private final Map<AttributeModifier.Operation, Map<NamespacedKey, AttributeModifier>> modifiersByOperation = new EnumMap<>(AttributeModifier.Operation.class);
     private final Map<NamespacedKey, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
@@ -169,49 +166,73 @@ public class AttributeInstance {
         return ((Map)this.modifiersByOperation.getOrDefault(operation, Map.of())).values();
     }
 
-    public static class Codec implements SerializationCodec<AttributeInstance> {
+    public void replaceFrom(final AttributeInstance other) {
+        this.baseValue = other.baseValue;
+        this.modifierById.clear();
+        this.modifierById.putAll(other.modifierById);
+        this.permanentModifiers.clear();
+        this.permanentModifiers.putAll(other.permanentModifiers);
+        this.modifiersByOperation.clear();
+        other.modifiersByOperation.forEach((operation, attributeModifiers) -> this.getModifiers(operation).putAll(attributeModifiers));
+        this.setDirty();
+    }
 
-        public static final NamespacedKey ID_KEY = Doppelganger.key("id");
-        public static final NamespacedKey BASE_KEY = Doppelganger.key("base");
-        public static final NamespacedKey MODIFIERS_KEY = Doppelganger.key("modifiers");
+    public Packed pack() {
+        return new Packed(this.attribute, this.baseValue, List.copyOf(this.permanentModifiers.values()));
+    }
 
+    public void apply(final Packed packed) {
+        this.baseValue = packed.baseValue;
 
-        @Override
-        public @Nullable AttributeInstance read(PersistentDataContainer pdc) {
-            if (pdc.isEmpty()) return null;
-
-            Attribute attribute = getAttribute(pdc);
-            if (attribute == null) return null;
-
-            final double base = pdc.getOrDefault(BASE_KEY, PersistentDataType.DOUBLE, attribute.getDefaultValue());
-
-
-            return null;
+        for (AttributeModifier modifier : packed.modifiers) {
+            this.modifierById.put(modifier.getKey(), modifier);
+            this.getModifiers(modifier.getOperation()).put(modifier.getKey(), modifier);
+            this.permanentModifiers.put(modifier.getKey(), modifier);
         }
 
-        @Override
-        public void write(PersistentDataContainer pdc, AttributeInstance instance) {
+        this.setDirty();
+    }
 
-        }
+    public record Packed(Attribute attribute, double baseValue, List<AttributeModifier> modifiers) {
+        public static final Codec CODEC = new Codec();
 
-        @Override
-        public List<AttributeInstance> readList(List<PersistentDataContainer> pdc) {
-            return List.of();
-        }
+        public static class Codec implements SerializationCodec<Packed> {
 
-        @Override
-        public void writeList(PersistentDataContainer pdc, NamespacedKey key, List<AttributeInstance> instances) {
+            public static final NamespacedKey ID_KEY = Doppelganger.key("id");
+            public static final NamespacedKey BASE_KEY = Doppelganger.key("base");
+            public static final NamespacedKey MODIFIERS_KEY = Doppelganger.key("modifiers");
 
-        }
 
-        private @Nullable Attribute getAttribute(PersistentDataContainer pdc) {
-            String attributeStr = pdc.get(ID_KEY, PersistentDataType.STRING);
-            if (attributeStr == null) return null;
+            @Override
+            public @Nullable Packed read(PersistentDataContainer pdc) {
+                if (pdc.isEmpty()) return null;
 
-            NamespacedKey attributeKey = NamespacedKey.fromString(attributeStr);
-            if (attributeKey == null) return null;
+                Attribute attribute = getAttribute(pdc);
+                if (attribute == null) return null;
 
-            return DoppelgangerRegistries.ATTRIBUTES.get(attributeKey);
+                final double base = pdc.getOrDefault(BASE_KEY, PersistentDataType.DOUBLE, 0.0);
+                final List<AttributeModifier> modifiers = justjabka.doppelganger.attribute.AttributeModifier.CODEC
+                        .readList(pdc.getOrDefault(MODIFIERS_KEY, PersistentDataType.LIST.dataContainers(), List.of()));
+
+                return new Packed(attribute, base, modifiers);
+            }
+
+            @Override
+            public void write(PersistentDataContainer pdc, Packed instance) {
+                pdc.set(ID_KEY, PersistentDataType.STRING, instance.attribute().getKey().toString());
+                pdc.set(BASE_KEY, PersistentDataType.DOUBLE, instance.baseValue);
+                justjabka.doppelganger.attribute.AttributeModifier.CODEC.writeList(pdc, MODIFIERS_KEY, instance.modifiers);
+            }
+
+            private @Nullable Attribute getAttribute(PersistentDataContainer pdc) {
+                String attributeStr = pdc.get(ID_KEY, PersistentDataType.STRING);
+                if (attributeStr == null) return null;
+
+                NamespacedKey attributeKey = NamespacedKey.fromString(attributeStr);
+                if (attributeKey == null) return null;
+
+                return DoppelgangerRegistries.ATTRIBUTES.get(attributeKey);
+            }
         }
     }
 }
