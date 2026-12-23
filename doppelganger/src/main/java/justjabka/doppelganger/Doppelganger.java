@@ -6,7 +6,8 @@ import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder
 import justjabka.doppelganger.common.impl.AttributeRegistry;
 import justjabka.doppelganger.common.impl.EffectRegistry;
 import justjabka.doppelganger.effect.EffectListener;
-import justjabka.doppelganger.effect.EffectRunnable;
+import justjabka.doppelganger.entity.EntityListener;
+import justjabka.doppelganger.entity.EntityRunnable;
 import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -37,10 +38,11 @@ public final class Doppelganger extends JavaPlugin {
 
         // Listeners
         PluginManager pm = this.getServer().getPluginManager();
+        pm.registerEvents(new EntityListener(), this);
         pm.registerEvents(new EffectListener(), this);
 
         // Runnables
-        new EffectRunnable().runTaskTimer(this, 0, 1);
+        new EntityRunnable().runTaskTimer(this, 0, 1);
     }
 
     @Override

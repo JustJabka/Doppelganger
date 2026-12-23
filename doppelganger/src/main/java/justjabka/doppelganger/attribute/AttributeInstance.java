@@ -163,7 +163,7 @@ public class AttributeInstance {
     }
 
     private Collection<AttributeModifier> getModifiersOrEmpty(final AttributeModifier.Operation operation) {
-        return ((Map)this.modifiersByOperation.getOrDefault(operation, Map.of())).values();
+        return this.modifiersByOperation.getOrDefault(operation, Map.of()).values();
     }
 
     public void replaceFrom(final AttributeInstance other) {

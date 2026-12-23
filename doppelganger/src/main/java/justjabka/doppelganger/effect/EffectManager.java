@@ -65,11 +65,11 @@ public final class EffectManager {
     }
 
     // Internal API
-    static void readData(final LivingEntity entity) {
+    public static void readData(final LivingEntity entity) {
         getActiveEffectsObject(entity).readData();
     }
 
-    static void tickEffects() {
+    public static void tickEffects() {
         var it = ACTIVE_EFFECTS.entrySet().iterator();
 
         while (it.hasNext()) {
@@ -83,7 +83,7 @@ public final class EffectManager {
         }
     }
 
-    static void triggerOnDeathEffects(final LivingEntity entity, final EntityRemoveEvent.Cause cause) {
+    public static void triggerOnDeathEffects(final LivingEntity entity, final EntityRemoveEvent.Cause cause) {
         getActiveEffectsObject(entity).triggerOnDeathEffects(cause);
     }
 

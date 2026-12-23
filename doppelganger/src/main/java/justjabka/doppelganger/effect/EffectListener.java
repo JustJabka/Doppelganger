@@ -1,6 +1,5 @@
 package justjabka.doppelganger.effect;
 
-import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.consumable.ConsumeEffect;
@@ -14,7 +13,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -24,25 +22,6 @@ import java.util.Collection;
 import java.util.List;
 
 public class EffectListener implements Listener {
-
-    // This event also triggers when a player joins the world so `PlayerJoinEvent` is rudimentary
-    @EventHandler(ignoreCancelled = true)
-    public void onEntityAdded(EntityAddToWorldEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity)) return;
-        EffectManager.readData(entity);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onEntityRemoved(EntityRemoveEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity entity)) return;
-
-        if (event.getCause() == EntityRemoveEvent.Cause.DEATH || event.getCause() == EntityRemoveEvent.Cause.DISCARD) {
-            EffectManager.triggerOnDeathEffects(entity, event.getCause());
-            return;
-        }
-
-        EffectManager.removeAllEffectsNoUpdate(entity);
-    }
 
     @EventHandler(ignoreCancelled = true)
     public void onEntityDamage(EntityDamageEvent event) {
@@ -55,16 +34,6 @@ public class EffectListener implements Listener {
         for (EffectInstance effect : List.copyOf(activeEffects)) {
             effect.onMobHurt(entity, event.getDamageSource(), damage);
         }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onPlayerQuit(PlayerQuitEvent event) {
-        EffectManager.removeAllEffectsNoUpdate(event.getPlayer());
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onPlayerDeath(PlayerDeathEvent event) {
-        EffectManager.triggerOnDeathEffects(event.getPlayer(), EntityRemoveEvent.Cause.DEATH);
     }
 
     @EventHandler(ignoreCancelled = true)
