@@ -139,23 +139,23 @@ public class DAttribute {
                                         )
                                 )
                                 .then(Commands.literal("modifier")
+                                        .then(Commands.literal("add")
+                                                .then(Commands.argument("id", ArgumentTypes.namespacedKey())
+                                                        .then(buildModifierOperations())
+                                                )
+                                        )
+                                        .then(Commands.literal("remove")
+                                                .then(Commands.argument("id", ArgumentTypes.namespacedKey())
+                                                        .suggests(DAttribute::suggestEntityAttributeModifiers)
+                                                        .executes(ctx -> removeAttributeModifier(
+                                                                ctx.getSource(),
+                                                                getEntity(ctx),
+                                                                getAttribute(ctx),
+                                                                getId(ctx)
+                                                        ))
+                                                )
+                                        )
                                         .then(Commands.literal("value")
-                                                .then(Commands.literal("add")
-                                                        .then(Commands.argument("id", ArgumentTypes.namespacedKey())
-                                                                .then(buildModifierOperations())
-                                                        )
-                                                )
-                                                .then(Commands.literal("remove")
-                                                        .then(Commands.argument("id", ArgumentTypes.namespacedKey())
-                                                                .suggests(DAttribute::suggestEntityAttributeModifiers)
-                                                                .executes(ctx -> removeAttributeModifier(
-                                                                        ctx.getSource(),
-                                                                        getEntity(ctx),
-                                                                        getAttribute(ctx),
-                                                                        getId(ctx)
-                                                                ))
-                                                        )
-                                                )
                                                 .then(Commands.literal("get")
                                                         .then(Commands.argument("id", ArgumentTypes.namespacedKey())
                                                                 .suggests(DAttribute::suggestEntityAttributeModifiers)
