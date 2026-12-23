@@ -2,10 +2,17 @@ package justjabka.doppelganger.attribute;
 
 import org.bukkit.attribute.AttributeModifier;
 
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 public enum Operation {
     ADD_VALUE("add_value", 0, AttributeModifier.Operation.ADD_NUMBER),
     ADD_MULTIPLIED_BASE("add_multiplied_base", 1, AttributeModifier.Operation.ADD_SCALAR),
     ADD_MULTIPLIED_TOTAL("add_multiplied_total", 2, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
+
+    private static final Map<AttributeModifier.Operation, Operation> NATIVE_TO_CUSTOM = Arrays.stream(Operation.values())
+            .collect(Collectors.toUnmodifiableMap(Operation::toNative, operation -> operation));
 
     private final String name;
     private final int id;
@@ -30,15 +37,14 @@ public enum Operation {
     }
 
     public static Operation fromNative(AttributeModifier.Operation operation) {
-        for (Operation op : Operation.values()) {
-            if (op.paperNamingIsFuckedUp != operation) continue;
-            return op;
-        }
-
-        return ADD_VALUE;
+        return NATIVE_TO_CUSTOM.get(operation);
     }
 
-    public static int nativeId(AttributeModifier.Operation operation) {
+    public static String name(AttributeModifier.Operation operation) {
+        return fromNative(operation).name;
+    }
+
+    public static int id(AttributeModifier.Operation operation) {
        return fromNative(operation).id;
     }
 }

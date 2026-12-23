@@ -105,7 +105,7 @@ public record PotionContents(List<EffectInstance> effects, Optional<String> cust
         final String translateKey = positive ? "attribute.modifier.plus." : "attribute.modifier.take.";
 
         lines.add(
-                Component.translatable(translateKey + Operation.nativeId(entry.getValue().getOperation()))
+                Component.translatable(translateKey + Operation.id(entry.getValue().getOperation()))
                         .arguments(
                                 Component.text(ATTRIBUTE_MODIFIER_FORMAT.format(displayAmount)),
                                 Component.translatable(entry.getKey().translationKey())
