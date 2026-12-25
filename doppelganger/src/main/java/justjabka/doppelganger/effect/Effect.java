@@ -1,5 +1,6 @@
 package justjabka.doppelganger.effect;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import justjabka.doppelganger.common.Translatable;
 import org.bukkit.Color;
 import org.bukkit.Keyed;
@@ -12,35 +13,54 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.potion.PotionEffectType;
+import org.jspecify.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
-// TODO: move from getters to private fields for consistency
-public abstract class Effect implements Keyed, Translatable {
-    private final Map<Attribute, AttributeTemplate> attributeModifiers = new HashMap<>();
+public class Effect implements Keyed, Translatable {
+    private final Map<Attribute, AttributeTemplate> attributeModifiers = new Object2ObjectOpenHashMap<>();
+    private final PotionEffectType.Category category;
+    private final Color color;
+    private final NamespacedKey key;
+    private @Nullable String descriptionId;
+    private Optional<Sound> soundOnAdded = Optional.empty();
 
-    public abstract Color getColor();
+    public Effect(NamespacedKey key, PotionEffectType.Category category, Color color) {
+        this.key = key;
+        this.category = category;
+        this.color = color;
+    }
+
+    @Override
+    public NamespacedKey getKey() {
+        return this.key;
+    }
+
+    @Override
+    public String translationKey() {
+        if (this.descriptionId == null) {
+            this.descriptionId = "effect." + getKey().asString().replace(':', '.');
+        }
+
+        return this.descriptionId;
+    }
 
     public String getPotionName() {
         return getKey().value();
     }
 
-    @Override
-    public String translationKey() {
-        return "effect." + getKey().asString().replace(':', '.');
+    public PotionEffectType.Category getCategory() {
+        return this.category;
     }
 
-    public Optional<Sound> getSoundOnAdded() {
-        return Optional.empty();
+    public Color getColor() {
+        return this.color;
     }
-
-    public abstract PotionEffectType.Category getCategory();
 
     public void onAdd(final LivingEntity entity, final int amplifier) {
-        getSoundOnAdded().ifPresent(sound -> {
+        this.soundOnAdded.ifPresent(sound -> {
             if (entity.isSilent()) return;
             entity.getWorld().playSound(entity, sound, entity.getSoundCategory(), 1f, 1f);
         });
@@ -52,15 +72,17 @@ public abstract class Effect implements Keyed, Translatable {
     public void onMobHurt(final LivingEntity entity, final int amplifier, final DamageSource source, final double damage) {}
 
     public boolean isBeneficial() {
-        return this.getCategory() == PotionEffectType.Category.BENEFICIAL;
+        return this.category == PotionEffectType.Category.BENEFICIAL;
     }
 
-    public void addAttributeModifier(final Attribute attribute, final double amount, final AttributeModifier.Operation operation) {
+    public Effect addAttributeModifier(final Attribute attribute, final double amount, final AttributeModifier.Operation operation) {
         NamespacedKey id = new NamespacedKey(
                 getKey().namespace(),
                 "effect." + getKey().value()
         );
         this.attributeModifiers.put(attribute, new AttributeTemplate(id, amount, operation));
+
+        return this;
     }
 
     public void addAttributeModifiers(final LivingEntity entity, final int amplifier) {
@@ -85,6 +107,11 @@ public abstract class Effect implements Keyed, Translatable {
 
     public void createModifiers(final int amplifier, final BiConsumer<Attribute, AttributeModifier> consumer) {
         this.attributeModifiers.forEach((attribute, template) -> consumer.accept(attribute, template.create(amplifier)));
+    }
+
+    public Effect withSoundOnAdded(final Sound sound) {
+        this.soundOnAdded = Optional.of(sound);
+        return this;
     }
 
     private record AttributeTemplate(NamespacedKey id, double amount, AttributeModifier.Operation operation) {

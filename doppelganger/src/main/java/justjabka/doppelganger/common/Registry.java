@@ -13,6 +13,9 @@ public interface Registry<T> {
     @Nullable T get(NamespacedKey key);
     T getOrThrow(NamespacedKey key);
 
+    @Nullable NamespacedKey getKey(T thing);
+    NamespacedKey getKeyOrThrow(T thing);
+
     Collection<T> values();
     Set<NamespacedKey> keys();
 }

@@ -13,19 +13,8 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public class BleedingEffect extends Effect {
 
-    @Override
-    public NamespacedKey getKey() {
-        return Mimic.key("bleeding");
-    }
-
-    @Override
-    public Color getColor() {
-        return Color.RED;
-    }
-
-    @Override
-    public PotionEffectType.Category getCategory() {
-        return PotionEffectType.Category.HARMFUL;
+    public BleedingEffect(NamespacedKey key) {
+        super(key, PotionEffectType.Category.HARMFUL, Color.RED);
     }
 
     @Override
