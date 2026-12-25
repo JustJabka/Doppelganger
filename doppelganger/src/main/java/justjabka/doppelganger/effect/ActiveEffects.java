@@ -5,10 +5,15 @@ import com.github.retrooper.packetevents.protocol.potion.PotionType;
 import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRemoveEntityEffect;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import io.papermc.paper.registry.tag.TagKey;
 import justjabka.doppelganger.Doppelganger;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRemoveEvent;
@@ -84,7 +89,7 @@ public class ActiveEffects {
     }
 
     public boolean addEffect(final EffectInstance newEffect) {
-        // TODO: implement effect immunity
+        if (!canBeAffected(newEffect.getEffect())) return false;
 
         EffectInstance currentEffect = getActiveEffect(newEffect.getEffect());
 
@@ -144,6 +149,19 @@ public class ActiveEffects {
 
     public void removeAllEffectsNoUpdate() {
         activeEffects.clear();
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    public boolean canBeAffected(Effect effect) {
+        if (effect.getUnaffectedEntities().isEmpty()) return true;
+
+        TagKey<EntityType> key = effect.getUnaffectedEntities().get();
+        Registry<EntityType> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENTITY_TYPE);
+
+        if (!registry.hasTag(key)) return true;
+        Collection<EntityType> unaffectedEntities = registry.getTag(key).resolve();
+
+        return !unaffectedEntities.contains(entity().getType());
     }
 
     // Events

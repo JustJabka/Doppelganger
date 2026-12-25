@@ -1,5 +1,6 @@
 package justjabka.doppelganger.effect;
 
+import io.papermc.paper.registry.tag.TagKey;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import justjabka.doppelganger.common.Feature;
 import justjabka.doppelganger.common.Util;
@@ -10,6 +11,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.damage.DamageSource;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.potion.PotionEffectType;
@@ -25,6 +27,7 @@ public class Effect implements Feature {
     private final NamespacedKey key;
     private final String descriptionId;
     private Optional<Sound> soundOnAdded = Optional.empty();
+    private Optional<TagKey<EntityType>> unaffectedEntities = Optional.empty();
 
     public Effect(NamespacedKey key, PotionEffectType.Category category, Color color) {
         this.key = key;
@@ -49,6 +52,10 @@ public class Effect implements Feature {
 
     public PotionEffectType.Category getCategory() {
         return this.category;
+    }
+
+    public Optional<TagKey<EntityType>> getUnaffectedEntities() {
+        return this.unaffectedEntities;
     }
 
     public Color getColor() {
@@ -107,6 +114,11 @@ public class Effect implements Feature {
 
     public Effect withSoundOnAdded(final Sound sound) {
         this.soundOnAdded = Optional.of(sound);
+        return this;
+    }
+
+    public Effect withUnaffectedEntities(final TagKey<EntityType> entities) {
+        this.unaffectedEntities = Optional.of(entities);
         return this;
     }
 
