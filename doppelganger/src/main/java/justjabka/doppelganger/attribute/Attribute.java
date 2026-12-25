@@ -1,19 +1,21 @@
 package justjabka.doppelganger.attribute;
 
+import justjabka.doppelganger.common.Feature;
+import justjabka.doppelganger.common.Util;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
-import net.kyori.adventure.translation.Translatable;
-import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 
-public class Attribute implements Keyed, Translatable {
+public class Attribute implements Feature {
     private final double defaultValue;
     private final NamespacedKey key;
+    private final String descriptionId;
     private org.bukkit.attribute.Attribute.Sentiment sentiment = org.bukkit.attribute.Attribute.Sentiment.POSITIVE;
 
     public Attribute(final NamespacedKey key, final double defaultValue) {
-        this.defaultValue = defaultValue;
         this.key = key;
+        this.descriptionId = Util.makeDescriptionId("attribute.name", getKey());
+        this.defaultValue = defaultValue;
     }
 
     @Override
@@ -22,8 +24,8 @@ public class Attribute implements Keyed, Translatable {
     }
 
     @Override
-    public String translationKey() {
-        return "attribute.name." + getKey().value();
+    public String getDescriptionId() {
+        return this.descriptionId;
     }
 
     public Attribute setSentiment(final org.bukkit.attribute.Attribute.Sentiment sentiment) {

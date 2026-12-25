@@ -341,7 +341,7 @@ public class DAttribute {
     }
 
     private static Component getAttributeDescription(final Attribute attribute) {
-        return Component.translatable(attribute.translationKey());
+        return attribute.getDisplayName();
     }
 
     private static double getScale(CommandContext<CommandSourceStack> ctx) {

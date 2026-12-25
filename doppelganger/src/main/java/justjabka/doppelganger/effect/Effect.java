@@ -1,9 +1,9 @@
 package justjabka.doppelganger.effect;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import justjabka.doppelganger.common.Translatable;
+import justjabka.doppelganger.common.Feature;
+import justjabka.doppelganger.common.Util;
 import org.bukkit.Color;
-import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
@@ -13,22 +13,22 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.potion.PotionEffectType;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
-public class Effect implements Keyed, Translatable {
+public class Effect implements Feature {
     private final Map<Attribute, AttributeTemplate> attributeModifiers = new Object2ObjectOpenHashMap<>();
     private final PotionEffectType.Category category;
     private final Color color;
     private final NamespacedKey key;
-    private @Nullable String descriptionId;
+    private final String descriptionId;
     private Optional<Sound> soundOnAdded = Optional.empty();
 
     public Effect(NamespacedKey key, PotionEffectType.Category category, Color color) {
         this.key = key;
+        this.descriptionId = Util.makeDescriptionId("effect", getKey());
         this.category = category;
         this.color = color;
     }
@@ -39,11 +39,7 @@ public class Effect implements Keyed, Translatable {
     }
 
     @Override
-    public String translationKey() {
-        if (this.descriptionId == null) {
-            this.descriptionId = "effect." + getKey().asString().replace(':', '.');
-        }
-
+    public String getDescriptionId() {
         return this.descriptionId;
     }
 
