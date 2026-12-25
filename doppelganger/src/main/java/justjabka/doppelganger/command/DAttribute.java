@@ -39,14 +39,14 @@ public class DAttribute {
     private static final Dynamic2CommandExceptionType ERROR_NO_SUCH_ATTRIBUTE = new Dynamic2CommandExceptionType(
             (target, attribute) -> MessageComponentSerializer.message().serialize(
                     Component.translatable("commands.attribute.failed.no_attribute")
-                            .arguments(Component.text(target.toString()), Component.text(attribute.toString()))
+                            .arguments(Component.text(target.toString()), (Component) attribute)
             )
     );
     private static final Dynamic3CommandExceptionType ERROR_NO_SUCH_MODIFIER = new Dynamic3CommandExceptionType(
             (target, attribute, modifier) -> MessageComponentSerializer.message().serialize(
                     Component.translatable("commands.attribute.failed.no_modifier")
                             .arguments(
-                                    Component.text(attribute.toString()),
+                                    (Component) attribute,
                                     Component.text(target.toString()),
                                     Component.text(modifier.toString())
                             )
@@ -57,8 +57,8 @@ public class DAttribute {
                     Component.translatable("commands.attribute.failed.modifier_already_present")
                             .arguments(
                                     Component.text(modifier.toString()),
-                                    Component.text(target.toString()),
-                                    (Component) attribute
+                                    (Component) attribute,
+                                    Component.text(target.toString())
                             )
             )
     );
