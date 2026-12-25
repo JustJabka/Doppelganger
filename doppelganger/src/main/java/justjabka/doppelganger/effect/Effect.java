@@ -28,7 +28,7 @@ public class Effect implements Feature {
 
     public Effect(NamespacedKey key, PotionEffectType.Category category, Color color) {
         this.key = key;
-        this.descriptionId = Util.makeDescriptionId("effect", getKey());
+        this.descriptionId = Util.makeDescriptionId("effect", this.key);
         this.category = category;
         this.color = color;
     }

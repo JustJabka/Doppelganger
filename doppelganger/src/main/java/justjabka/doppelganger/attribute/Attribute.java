@@ -14,7 +14,7 @@ public class Attribute implements Feature {
 
     public Attribute(final NamespacedKey key, final double defaultValue) {
         this.key = key;
-        this.descriptionId = Util.makeDescriptionId("attribute.name", getKey());
+        this.descriptionId = Util.makeDescriptionId("attribute.name", this.key);
         this.defaultValue = defaultValue;
     }
 
