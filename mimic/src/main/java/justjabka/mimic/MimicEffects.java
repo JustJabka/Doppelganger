@@ -2,7 +2,7 @@ package justjabka.mimic;
 
 import justjabka.doppelganger.DoppelgangerRegistries;
 import justjabka.doppelganger.effect.Effect;
-import justjabka.mimic.effect.*;
+import justjabka.mimic.effect.BleedingEffect;
 import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -20,7 +20,6 @@ public class MimicEffects {
                     Color.YELLOW
             ).addAttributeModifier(Attribute.ARMOR, 3, AttributeModifier.Operation.ADD_NUMBER)
     );
-    public static final Effect FREEZING = register("freezing", FreezingEffect::new);
     public static final Effect GROWTH = register("growth", key -> new Effect(
             key,
             PotionEffectType.Category.NEUTRAL,
