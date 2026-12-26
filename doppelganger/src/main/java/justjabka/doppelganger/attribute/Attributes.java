@@ -4,11 +4,9 @@ import justjabka.doppelganger.Doppelganger;
 import justjabka.doppelganger.DoppelgangerRegistries;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -20,6 +18,7 @@ public class Attributes {
 
     private final UUID uuid;
     private final AttributeMap attributes;
+    private @Nullable LivingEntity entity;
 
     public Attributes(UUID uuid) {
         this.uuid = uuid;
@@ -27,13 +26,15 @@ public class Attributes {
     }
 
     private LivingEntity entity() {
-        Entity entity = Bukkit.getEntity(this.uuid);
+        if (this.entity == null) {
+            if (!(Bukkit.getEntity(this.uuid) instanceof LivingEntity livingEntity)) {
+                throw new RuntimeException("Invalid Entity or UUID");
+            }
 
-        if (entity == null) {
-            throw new RuntimeException("Invalid Entity or UUID");
+            this.entity = livingEntity;
         }
 
-        return (LivingEntity) entity;
+        return this.entity;
     }
 
     // TODO: create plugin config with per-entity attributes

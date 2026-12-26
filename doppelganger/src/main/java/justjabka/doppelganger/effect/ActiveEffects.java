@@ -12,7 +12,6 @@ import justjabka.doppelganger.Doppelganger;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -29,6 +28,7 @@ public class ActiveEffects {
 
     private final UUID uuid;
     private final Map<Effect, EffectInstance> activeEffects;
+    private @Nullable LivingEntity entity;
 
     public ActiveEffects(UUID uuid) {
         this.uuid = uuid;
@@ -36,13 +36,15 @@ public class ActiveEffects {
     }
 
     private LivingEntity entity() {
-        Entity entity = Bukkit.getEntity(this.uuid);
+        if (this.entity == null) {
+            if (!(Bukkit.getEntity(this.uuid) instanceof LivingEntity livingEntity)) {
+                throw new RuntimeException("Invalid Entity or UUID");
+            }
 
-        if (entity == null) {
-            throw new RuntimeException("Invalid Entity or UUID");
+            this.entity = livingEntity;
         }
 
-        return (LivingEntity) entity;
+        return this.entity;
     }
 
     // Data Storage
